@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Writing Test with Answer Checking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            line-height: 1.4;
+            font-size: 16px;
+            padding-bottom: 90px;
+        }
+
+        .header {
+            background-color: #ffffff;
+            padding: 12px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 60px;
+        }
+
+        .timer-container {
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+        }
+
+        .telegram-link {
+            color: #0088cc;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .telegram-link:hover {
+            text-decoration: underline;
+        }
+
+        .main-container {
+            margin-top: 60px;
+            display: flex;
+            background: #ffffff;
+            height: calc(100vh - 120px);
+            flex-direction: column;
+        }
+
+        .panels-container {
+            display: flex;
+            flex-grow: 1;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            width: 50%;
+            padding: 20px;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+        }
+
+        .right-panel {
+            width: 50%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .part-header {
+            background-color: #f1f2ec;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            margin-top: 20px;
+            border: 1px solid #e0e0e0;
+            width: auto;
+            text-align: left;
+            margin-left: 20px;
+            margin-right: 20px;
+        }
+
+        .part-header p {
+            margin: 0;
+        }
+
+        .chart-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .chart-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .chart-svg {
+            border: 2px solid #333;
+            background: white;
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .chart-bar {
+            fill: #666;
+        }
+
+        .chart-bar-2017 {
+            fill: #ccc;
+        }
+
+        .chart-text {
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            text-anchor: middle;
+            fill: #333;
+        }
+
+        .chart-axis-text {
+            font-family: Arial, sans-serif;
+            font-size: 11px;
+            text-anchor: middle;
+            fill: #333;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-color {
+            width: 15px;
+            height: 15px;
+        }
+
+        .writing-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .writing-textarea {
+            border: 1px solid #ccc;
+            padding: 15px;
+            font-size: 16px;
+            font-family: Arial, sans-serif;
+            line-height: 1.5;
+            resize: none;
+            outline: none;
+            min-height: 300px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .writing-textarea:focus {
+            border-color: #4a90e2;
+        }
+
+        .word-count {
+            text-align: right;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .instructions {
+            margin-bottom: 20px;
+        }
+
+        .instructions p {
+            margin-bottom: 10px;
+        }
+
+        .instructions strong {
+            font-weight: bold;
+        }
+
+        .task-prompt {
+            padding: 15px;
+            margin: 20px 0;
+            border: 1px solid #000;
+            font-style: italic;
+        }
+
+        .task-prompt p {
+            margin-bottom: 10px;
+        }
+
+        .task-prompt p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Results Screen Styles */
+        .results-container {
+            display: none;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 80px auto 20px;
+            background: white;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .results-header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .overall-band {
+            font-size: 48px;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .band-description {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .score-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 5px solid #4a90e2;
+        }
+
+        .score-card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .criteria-scores {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .criterion {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .criterion-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .criterion-score {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+
+        .criterion-description {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .feedback-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .feedback-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feedback-list {
+            list-style: none;
+        }
+
+        .feedback-list li {
+            padding: 10px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .feedback-positive {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+        }
+
+        .feedback-negative {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+        }
+
+        .feedback-neutral {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+        }
+
+        .feedback-icon {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .detailed-analysis {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .analysis-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #6c757d;
+        }
+
+        .analysis-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .analysis-content {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .word-analysis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .word-stat {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .word-stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #4a90e2;
+        }
+
+        .word-stat-label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            margin: 0 10px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #4a90e2;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #357abd;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #545b62;
+        }
+
+        /* Bottom Navigation - Updated Layout */
+        .nav-row {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border-top: 1px solid #e0e0e0;
+            padding: 0;
+            display: flex;
+            align-items: stretch;
+            height: 60px;
+            z-index: 100;
+        }
+
+        .footer__questionWrapper___1tZ46 {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            position: relative;
+        }
+
+        .footer__questionWrapper___1tZ46:last-of-type {
+            border-right: none;
+        }
+
+        .footer__questionWrapper___1tZ46.completed::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background-color: #28a745;
+            z-index: 1;
+        }
+
+        .footer__questionNo___3WNct {
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            text-align: left;
+            padding-left: 20px;
+        }
+
+        .footer__questionWrapper___1tZ46 .footer__questionNo___3WNct:hover {
+            background-color: #f8f9fa;
+        }
+
+        .footer__questionWrapper___1tZ46.selected .footer__questionNo___3WNct {
+            background-color: #f5f5f5;
+            color: #333;
+        }
+
+        .part-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            line-height: 1.2;
+        }
+
+        .footer__questionWrapper___1tZ46.selected .attemptedCount {
+            display: none;
+        }
+
+        .attemptedCount {
+            font-size: 14px;
+            color: #666;
+            font-weight: 400;
+            line-height: 1.2;
+        }
+
+        .footer__deliverButton___3FM07 {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #f0f0f0;
+            color: #333;
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s, border-color 0.2s;
+            width: 40px;
+            height: 40px;
+        }
+
+        .footer__deliverButton___3FM07:hover {
+            background-color: #e0e0e0;
+            border-color: #bbb;
+        }
+
+        .footer__deliverButton___3FM07:disabled {
+            background: #e9ecef;
+            color: #6c757d;
+            cursor: not-allowed;
+            border-color: #ddd;
+        }
+
+        .fa-check::before {
+            content: "✓";
+            font-size: 18px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Progress Bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #28a745, #20c997);
+            transition: width 0.3s ease;
+        }
+
+        /* Band Score Colors */
+        .band-9 { color: #28a745; }
+        .band-8 { color: #20c997; }
+        .band-7 { color: #17a2b8; }
+        .band-6 { color: #007bff; }
+        .band-5 { color: #6f42c1; }
+        .band-4 { color: #fd7e14; }
+        .band-3 { color: #dc3545; }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            
+            .left-panel,
+            .right-panel {
+                width: 100% !important;
+                border-right: none;
+            }
+            
+            .left-panel {
+                border-bottom: 1px solid #e0e0e0;
+            }
+            
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .criteria-scores {
+                grid-template-columns: 1fr;
+            }
+            
+            .word-analysis {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .timer-container {
+            display: flex;
+            position: relative;
+            cursor: default;
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+            align-items: center;
+        }
+        .timer-container .timer-tooltip {
+            display: none;
+        }
+
+        .timer-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 15px;
+        }
+
+        .timer-controls button {
+            background: #f0f0f0;
+            border: 1px solid #ccc;
+            border-radius: 50%;
+            padding: 0;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s;
+        }
+        .timer-controls button:hover {
+            background: #e0e0e0;
+        }
+
+        .timer-controls button svg {
+            width: 20px;
+            height: 20px;
+            fill: #333;
+        }
+        .support-button {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 8px 16px;
+            background-color: #4CAF50;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        .support-button:hover {
+            background-color: #45a049;
+        }
+
+        .support-button:active {
+            background-color: #3d8b40;
+        }
+
+    </style>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body>
+    <div class="header">
+        <div class="timer-container">
+            <span class="timer-display">60:00</span>
+            <div class="timer-controls">
+                <button id="timer-toggle-btn" title="Pause/Resume Timer">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                </button>
+                <button id="timer-reset-btn" title="Reset Timer">
+                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg>
+                </button>
+            </div>
+        </div>
+        <a href="https://linktr.ee/shaxriyorshavkatov" class="support-button">Follow on social media</a>
+
+        <div style="width: 100px;"></div>
+    </div>
+
+    <!-- Test Interface -->
+    <div class="main-container" id="mainContainer">
+        <div id="part-header-1" class="part-header">
+            <p><strong>Part 1</strong></p>
+            <p>You should spend about 20 minutes on this task. Write at least 150 words.</p>
+        </div>
+        <div id="part-header-2" class="part-header hidden">
+            <p><strong>Part 2</strong></p>
+            <p>You should spend about 40 minutes on this task. Write at least 250 words.</p>
+        </div>
+
+        <div class="panels-container">
+            <div class="left-panel">
+                <div id="part-1" class="writing-part">
+                    <div class="task-prompt">
+                        <p><strong>The two charts below show the proportion of qualified graduates in a particular country.</strong></p>
+                        <p><strong>Summarise the information by selecting and reporting the main features, and make comparisons where relevant.</strong></p>
+                    </div>
+
+                    <div class="chart-container">
+                        <div class="image-container">
+                            <img src="https://engnovatewebsitestorage.blob.core.windows.net/ielts-writing-task-1-images/edadd2d02d43c298" alt="Table showing car production in Argentina, Australia and Thailand from 2003 to 2009" style="max-width:100%; height:auto; border:1px solid #ccc;"/>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="part-2" class="writing-part hidden">
+                    <div class="instructions">
+                        <p><strong>Write about the following topic:</strong></p>
+                        <div class="task-prompt">
+                            <p><em><strong>Some students choose to work or travel after leaving school and before going to university. Many people, however, say that working experience is more useful in adult life than travel.
+                                 <br><br> WhTo what extent do you agree or disagree?</strong></em></p>
+                        </div>
+                        <p>Do you think the environmental benefits of this development outweigh the disadvantages for individuals and businesses?</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="writing-area">
+                    <textarea 
+                        class="writing-textarea" 
+                        id="writingTextarea"
+                        placeholder="Start writing your response here..."
+                    ></textarea>
+                    <div class="word-count">
+                        Words: <span id="wordCount">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div class="results-container" id="resultsContainer">
+        <div class="results-header">
+            <h1>Submission Complete</h1>
+            <div class="band-description">Thanks for taking IELTS with us, that is all no further checking, if you want to get the feedback for your writing send your name to my acount on telegram which you can find on top right corner</div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="nav-row perScorableItem" aria-label="Questions" id="navigation">
+        <div class="footer__questionWrapper___1tZ46 selected single" role="tablist">
+            <button role="tab" class="footer__questionNo___3WNct writing" data-sectionid="part1" tabindex="-1" onclick="switchPart(1)">
+                <div class="part-title">Part 1</div>
+                <div class="attemptedCount">0 of 1</div>
+            </button>
+        </div>
+        <div class="footer__questionWrapper___1tZ46 single" role="tablist">
+            <button role="tab" class="footer__questionNo___3WNct writing" data-sectionid="part2" tabindex="0" onclick="switchPart(2)">
+                <div class="part-title">Part 2</div>
+                <div class="attemptedCount">0 of 1</div>
+            </button>
+        </div>
+        <button id="deliver-button" aria-label="Submit Test" class="footer__deliverButton___3FM07" onclick="submitTest()">
+            <i class="fa fa-check" aria-hidden="true"></i>
+        </button>
+    </nav>
+
+    <script>
+        let currentPart = 1;
+        let timeInSeconds = 3600;
+        let timerInterval;
+        let partCompletionStatus = { 1: false, 2: false };
+        let userName = '';
+        const timerToggleButton = document.getElementById('timer-toggle-btn');
+        const timerResetButton = document.getElementById('timer-reset-btn');
+        const TELEGRAM_BOT_TOKEN = '8314839619:AAGANdH_KNIzgFw0ik24ZmD27VUwBGNBgn0'; // Replace with your Telegram bot token
+        const TELEGRAM_CHAT_ID = '-1002889243508'; // Replace with your Telegram group chat ID
+
+        const playIcon = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M8 5v14l11-7L8 5z"/></svg>';
+        const pauseIcon = '<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+
+        // Timer functionality
+        function startTimer() {
+            console.log('Starting timer');
+            if (timerInterval) clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeInSeconds--;
+                updateTimerDisplay();
+                
+                if (timeInSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    alert("Time's up! Your test will be submitted automatically.");
+                    submitTest();
+                }
+            }, 1000);
+            timerToggleButton.innerHTML = pauseIcon;
+        }
+
+        function pauseTimer() {
+            console.log('Pausing timer');
+            clearInterval(timerInterval);
+            timerToggleButton.innerHTML = playIcon;
+        }
+
+        function toggleTimer() {
+            console.log('Toggling timer');
+            if (timerInterval) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeInSeconds / 60);
+            const seconds = timeInSeconds % 60;
+            const timerDisplay = document.querySelector('.timer-display');
+            if (timerDisplay) {
+                timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            } else {
+                console.error('Timer display element not found');
+            }
+        }
+
+        function resetTimer() {
+            console.log('Resetting timer');
+            if (confirm('Are you sure you want to reset the timer?')) {
+                timeInSeconds = 3600;
+                updateTimerDisplay();
+                startTimer();
+            }
+        }
+
+        // Send message to Telegram
+        async function sendToTelegram(message, partNumber) {
+            console.log(`Attempting to send Part ${partNumber} to Telegram`);
+            const wordCount = message.trim() === '' ? 0 : message.trim().split(/\s+/).filter(word => word.length > 0).length;
+            const formattedMessage = `🧑 Name: ${userName}\n📝 Writing Submission - Part ${partNumber}:\n${message}\n\nDetails:\nWord Count: ${wordCount}`;
+            const url = `https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`;
+            const data = {
+                chat_id: TELEGRAM_CHAT_ID,
+                text: formattedMessage,
+                parse_mode: 'HTML'
+            };
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+                const result = await response.json();
+                if (!result.ok) {
+                    throw new Error(`Telegram API error: ${result.description}`);
+                }
+                console.log(`Successfully sent Part ${partNumber} to Telegram`);
+            } catch (error) {
+                console.error('Error sending to Telegram:', error);
+                alert(`Failed to send Part ${partNumber} to Telegram: ${error.message}. Please try again.`);
+                throw error; // Re-throw to handle in submitTest
+            }
+        }
+
+        // Test submission
+        async function submitTest() {
+            console.log('Submitting test');
+            const textarea = document.getElementById('writingTextarea');
+            if (!textarea) {
+                console.error('Textarea not found');
+                alert('Error: Textarea not found. Please refresh the page and try again.');
+                return;
+            }
+
+            // Save current part content
+            localStorage.setItem(`ielts-writing-part-${currentPart}`, textarea.value);
+            
+            const part1Content = localStorage.getItem('ielts-writing-part-1') || '';
+            const part2Content = localStorage.getItem('ielts-writing-part-2') || '';
+
+            console.log('Part 1 content:', part1Content);
+            console.log('Part 2 content:', part2Content);
+
+            if (!part1Content.trim() && !part2Content.trim()) {
+                console.warn('No content to submit');
+                alert('Please write your responses before submitting the test.');
+                return;
+            }
+
+            const part1WordCount = part1Content.trim() === '' ? 0 : part1Content.trim().split(/\s+/).filter(word => word.length > 0).length;
+            const part2WordCount = part2Content.trim() === '' ? 0 : part2Content.trim().split(/\s+/).filter(word => word.length > 0).length;
+
+            if (confirm(`Are you sure you want to submit your test?\n\nPart 1: ${part1WordCount} words\nPart 2: ${part2WordCount} words`)) {
+                console.log('User confirmed submission');
+                clearInterval(timerInterval);
+                const deliverButton = document.getElementById('deliver-button');
+                if (deliverButton) {
+                    deliverButton.disabled = true;
+                } else {
+                    console.error('Deliver button not found');
+                }
+
+                try {
+                    // Send both parts to Telegram
+                    if (part1Content.trim()) {
+                        await sendToTelegram(part1Content, 1);
+                    }
+                    if (part2Content.trim()) {
+                        await sendToTelegram(part2Content, 2);
+                    }
+
+                    // Update UI
+                    const mainContainer = document.getElementById('mainContainer');
+                    const navigation = document.getElementById('navigation');
+                    const resultsContainer = document.getElementById('resultsContainer');
+                    if (mainContainer && navigation && resultsContainer && textarea) {
+                        mainContainer.style.display = 'none';
+                        navigation.style.display = 'none';
+                        resultsContainer.style.display = 'block';
+                        textarea.disabled = true;
+                        console.log('UI updated to show results');
+                    } else {
+                        console.error('UI elements not found');
+                        alert('Error updating UI. Please refresh the page.');
+                    }
+                } catch (error) {
+                    // Re-enable button if submission fails
+                    if (deliverButton) {
+                        deliverButton.disabled = false;
+                    }
+                    console.error('Submission failed:', error);
+                }
+            }
+        }
+
+        // Check part completion
+        function checkPartCompletion(partNumber) {
+            const savedContent = localStorage.getItem(`ielts-writing-part-${partNumber}`);
+            if (!savedContent) return false;
+            const wordCount = savedContent.trim() === '' ? 0 : savedContent.trim().split(/\s+/).filter(word => word.length > 0).length;
+            const minWords = partNumber === 1 ? 150 : 250;
+            return wordCount >= minWords;
+        }
+
+        // Update completion indicators
+        function updateCompletionIndicators() {
+            console.log('Updating completion indicators');
+            for (let i = 1; i <= 2; i++) {
+                const isCompleted = checkPartCompletion(i);
+                partCompletionStatus[i] = isCompleted;
+                const wrapper = document.querySelectorAll('.footer__questionWrapper___1tZ46')[i - 1];
+                if (wrapper) {
+                    if (isCompleted) {
+                        wrapper.classList.add('completed');
+                    } else {
+                        wrapper.classList.remove('completed');
+                    }
+                } else {
+                    console.error(`Footer wrapper for part ${i} not found`);
+                }
+            }
+        }
+
+        // Switch between parts
+        function switchPart(partNumber) {
+            console.log(`Switching to part ${partNumber}`);
+            const textarea = document.getElementById('writingTextarea');
+            if (!textarea) {
+                console.error('Textarea not found');
+                return;
+            }
+
+            // Save current part content
+            localStorage.setItem(`ielts-writing-part-${currentPart}`, textarea.value);
+            
+            currentPart = partNumber;
+            
+            document.querySelectorAll('.writing-part').forEach(part => {
+                part.classList.add('hidden');
+            });
+            document.querySelectorAll('.part-header').forEach(header => {
+                header.classList.add('hidden');
+            });
+            
+            const partElement = document.getElementById(`part-${partNumber}`);
+            const partHeader = document.getElementById(`part-header-${partNumber}`);
+            if (partElement && partHeader) {
+                partElement.classList.remove('hidden');
+                partHeader.classList.remove('hidden');
+            } else {
+                console.error(`Part ${partNumber} elements not found`);
+            }
+            
+            document.querySelectorAll('.footer__questionWrapper___1tZ46').forEach(wrapper => {
+                wrapper.classList.remove('selected');
+            });
+            
+            const wrappers = document.querySelectorAll('.footer__questionWrapper___1tZ46');
+            if (wrappers[partNumber - 1]) {
+                wrappers[partNumber - 1].classList.add('selected');
+            } else {
+                console.error(`Footer wrapper for part ${partNumber} not found`);
+            }
+            
+            document.querySelectorAll('.footer__questionNo___3WNct').forEach((btn, index) => {
+                btn.tabIndex = index === (partNumber - 1) ? -1 : 0;
+            });
+            
+            const savedContent = localStorage.getItem(`ielts-writing-part-${partNumber}`);
+            textarea.value = savedContent || '';
+            updateWordCount();
+            updateCompletionIndicators();
+        }
+
+        // Update word count
+        function updateWordCount() {
+            console.log('Updating word count');
+            const textarea = document.getElementById('writingTextarea');
+            const wordCountElement = document.getElementById('wordCount');
+            if (!textarea || !wordCountElement) {
+                console.error('Textarea or word count element not found');
+                return;
+            }
+
+            // Resize textarea
+            textarea.style.overflowY = 'hidden';
+            textarea.style.height = 'auto';
+            textarea.style.height = `${textarea.scrollHeight}px`;
+
+            // Calculate word count
+            const text = textarea.value.trim();
+            const words = text === '' ? [] : text.split(/\s+/).filter(word => word.length > 0);
+            const wordCount = words.length;
+            wordCountElement.textContent = wordCount;
+            console.log(`Word count: ${wordCount}`);
+
+            // Save content to localStorage
+            localStorage.setItem(`ielts-writing-part-${currentPart}`, textarea.value);
+
+            // Update completion status
+            const minWords = currentPart === 1 ? 150 : 250;
+            const isCompleted = wordCount >= minWords;
+            const attemptedCount = document.querySelector(`.footer__questionWrapper___1tZ46:nth-child(${currentPart}) .attemptedCount`);
+            if (attemptedCount) {
+                attemptedCount.textContent = isCompleted ? '1 of 1' : '0 of 1';
+            } else {
+                console.error(`Attempted count element for part ${currentPart} not found`);
+            }
+
+            updateCompletionIndicators();
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            console.log('Page loaded, initializing');
+            // Prompt for user name
+            userName = prompt('Please enter your name:') || 'Anonymous';
+            console.log(`User name set to: ${userName}`);
+            
+            startTimer();
+            if (timerToggleButton && timerResetButton) {
+                timerToggleButton.addEventListener('click', toggleTimer);
+                timerResetButton.addEventListener('click', resetTimer);
+            } else {
+                console.error('Timer buttons not found');
+            }
+
+            const textarea = document.getElementById('writingTextarea');
+            if (textarea) {
+                // Attach input event listener
+                textarea.addEventListener('input', updateWordCount);
+                
+                // Load saved content
+                const savedContent = localStorage.getItem(`ielts-writing-part-${currentPart}`);
+                if (savedContent) {
+                    textarea.value = savedContent;
+                    console.log(`Loaded saved content for part ${currentPart}:`, savedContent);
+                }
+                
+                // Initial word count update
+                updateWordCount();
+                
+                // Initial resize
+                textarea.style.overflowY = 'hidden';
+                textarea.style.height = 'auto';
+                textarea.style.height = `${textarea.scrollHeight}px`;
+            } else {
+                console.error('Textarea not found on page load');
+                alert('Error: Textarea not found. Please refresh the page.');
+            }
+
+            updateCompletionIndicators();
+        });
+
+        // Auto-save every 5 seconds
+        setInterval(() => {
+            const textarea = document.getElementById('writingTextarea');
+            if (textarea) {
+                const content = textarea.value;
+                localStorage.setItem(`ielts-writing-part-${currentPart}`, content);
+                console.log(`Auto-saved content for part ${currentPart}`);
+                updateCompletionIndicators();
+            } else {
+                console.error('Textarea not found during auto-save');
+            }
+        }, 5000);
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+                e.preventDefault();
+                const textarea = document.getElementById('writingTextarea');
+                if (textarea) {
+                    const content = textarea.value;
+                    localStorage.setItem(`ielts-writing-part-${currentPart}`, content);
+                    console.log('Content saved via Ctrl+S');
+                    alert('Content saved!');
+                } else {
+                    console.error('Textarea not found for Ctrl+S save');
+                }
+            }
+            
+            if ((e.ctrlKey || e.metaKey) && (e.key === '1' || e.key === '2')) {
+                e.preventDefault();
+                console.log(`Switching to part ${e.key} via keyboard shortcut`);
+                switchPart(parseInt(e.key));
+            }
+        });
+    </script>
+</body>
+</html>

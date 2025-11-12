@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS Reading Simulation</title>
+  <style>
+    /* Base styling */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      line-height: 1.6;
+      background-color: #f9f4e8;
+      color: #333;
+      overflow: hidden;
+      transition: background 0.5s, color 0.5s;
+    }
+    .night-mode {
+      background-color: #1a1a1a;
+      color: #fff;
+    }
+    .container {
+      display: flex;
+      height: 100vh;
+    }
+    .left, .right {
+      width: 50%;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .left {
+      background-color: #f5f7fa;
+    }
+    .right {
+      background-color: #ffffff;
+    }
+    .night-mode .left {
+      background-color: #2d3748;
+    }
+    .night-mode .right {
+      background-color: #1a202c;
+    }
+    .question input[type="radio"], .question input[type="text"] {
+      margin-right: 10px;
+    }
+    .question label { display: block; margin-bottom: 10px; }
+    .highlighted { background-color: yellow; }
+    .night-mode .highlighted { background-color: #f6ad55; }
+
+    /* Start overlay */
+    #start-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(3px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    #start-btn {
+      padding: 15px 30px;
+      background-color: #3182ce;
+      color: white;
+      font-size: 18px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    /* Timer */
+    .timer {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      background: #3182ce;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      z-index: 100;
+      font-weight: bold;
+    }
+    .night-mode .timer { background: #4a5568; }
+
+    /* Toggle */
+    #modeToggle {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+    }
+    .toggle-button {
+      position: relative;
+      width: 120px;
+      height: 60px;
+      border-radius: 30px;
+      cursor: pointer;
+      background: linear-gradient(90deg, #f7e4bc, #f0d9a5);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+      transition: background 0.5s, box-shadow 0.3s;
+    }
+    .toggle-button.active {
+      background: linear-gradient(90deg, #4a4a4a, #2d2d2d);
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    }
+    .toggle-button .slider {
+      position: absolute;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fff;
+      top: 3px;
+      left: 3px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      transition: transform 0.5s ease-in-out;
+    }
+    .toggle-button.active .slider {
+      transform: translateX(60px);
+    }
+    .toggle-button span {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      line-height: 60px;
+      font-family: 'Arial', sans-serif;
+      font-weight: bold;
+      color: #333;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+      transition: color 0.5s;
+    }
+    .toggle-button.active span {
+      color: #fff;
+    }
+    .toggle-button .sun, .toggle-button .moon {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 20px;
+      transition: opacity 0.5s;
+    }
+    .toggle-button .sun { left: 10px; }
+    .toggle-button .moon { right: 10px; }
+    .toggle-button.active .sun { opacity: 0; }
+    .toggle-button.active .moon { opacity: 1; }
+    .toggle-button .moon { opacity: 0; }
+    .toggle-button.active .sun { opacity: 0; }
+
+    /* Telegram */
+    .telegram-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0088cc;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 50px;
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    /* Result */
+    .result {
+      display: none;
+      padding: 40px;
+      background-color: #e2e8f0;
+    }
+    .night-mode .result {
+      background-color: #4a5568;
+      color: #fefefe;
+    }
+
+    /* Context Menu for Highlighting */
+    .context-menu {
+      display: none;
+      position: absolute;
+      background-color: #fff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 5px 0;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+      z-index: 2000;
+    }
+    .context-menu.active {
+      display: block;
+    }
+    .context-menu-item {
+      padding: 5px 15px;
+      cursor: pointer;
+    }
+    .context-menu-item:hover {
+      background-color: #f0f0f0;
+    }
+  </style>
+</head>
+<body>
+  <!-- Overlay -->
+  <div id="start-overlay">
+    <button id="start-btn">Start Exam</button>
+  </div>
+
+  <!-- Timer & Mode Toggle -->
+  <div class="timer" id="timer">20:00</div>
+  <div class="toggle-button" id="modeToggle">
+    <span>DAY MODE</span>
+    <div class="slider"></div>
+    <div class="sun">☀️</div>
+    <div class="moon">🌙</div>
+  </div>
+
+  <!-- Telegram Button -->
+  <a href="https://linktr.ee/shaxriyorshavkatov" target="_blank" class="telegram-btn">Social media</a>
+
+  <!-- Main Content -->
+  <div class="container">
+    <div class="left">
+      <h2>Reading Passage 1: The Pesticide-Free Village</h2>
+      <p><strong>Gerry Marten and Dona Glee Williams report on the Indian village of Punukula, so nearly destroyed by reliance on pesticides</strong></p>
+      <p>Around 20 years ago, a handful of families migrated from the Guntur district of Andhra Pradesh, south-east India, into Punukula, a community of around 900 people farming plots of between two and ten acres. The outsiders from Guntur brought cotton culture with them, and this attracted resident farmers by promising to bring in more hard cash than the mixed crops they were already growing to eat and sell, such as millet, mung beans, chilli, and rice. Before this, growers operated without using pesticides and fertilisers – until then a mystery to the mostly illiterate farmers of the community.</p>
+      <p>Local agrochemical dealers obligingly filled the need for information and supplies. These ‘middlemen’ sold products to the community of around 900 people farming plots of between two and ten acres. They offered technical advice provided by the companies that supplied their products. The farmers depended on the dealers. If they wanted to grow cotton – and they did – it seemed they had no choice.</p>
+      <p>A quick ‘high’ of booming yields and incomes hooked growers during the early years of cotton in the region. Outlay on insecticides was fairly low because cotton pests hadn’t moved in yet. Many farmers were so impressed with the chemicals that they started using them on their other crops as well. The immediate payoffs from chemically-dependent cotton agriculture both ensured and obscured the fact that the black dirt fields had gone into a freefall of environmental degradation, dragged down by a chain of cause and effect.</p>
+      <p>Soon cotton-eaters, such as bollworms and aphids, plagued the fields. Repeated spraying killed off the most susceptible pests and left the strongest to reproduce and pass on their resistance to generations of ever-harder offspring. As the bugs grew tougher and more abundant, farmers applied a greater variety and quantity of poisons, sometimes mixing ‘cocktails’ of as many as ten insecticides. At the same time, cotton was sapping the nutrients from the soil, leaving the growers no option but to invest in chemical fertilisers.</p>
+      <p>By the time some farmers tried to break free of their chemical dependence, insecticides had already decimated the birds, wasps, beetles, and other predators that had once provided natural control of crop pests. Without their balancing presence, pests ran riot if insecticide was cut back. As outlays for fertilisers and nutrients to the black dirt fields outgrew the cash value of the crop, farmers fell further and further into debt and poverty.</p>
+      <p>Their vicious cycle was only broken by the willingness of a prominent village elder to experiment with something different. He had been among the first villagers to grow cotton, and he would be the first to try it without chemicals, as set out by a programme in Non-Pesticide Management (NPM). This had been devised for Punukula with the help of a Non-Government Organisation called SECURE that had become aware of the hardships caused by the pesticide trap.</p>
+      <p>It involved turning to neem, a fast-growing, broad-leaved evergreen tree related to mahogany. Neem protects itself against insects by producing a multitude of natural pesticides that have evolved specifically to defeat plant-eating insects. They are generally harmless to humans and other animals, including birds and insects that eat pests.</p>
+      <p>The plant is native to India and Burma, where it has been used for centuries to control pests and promote health. To protect cotton, neem seeds are simply ground into a powder, soaked overnight in water, and sprayed onto the crop at least every 10 days. Neem cake applied to the soil kills insect pests and doubles as an organic fertiliser high in nitrogen. As neem grows locally and is easy to process, it is much less expensive than the chemical insecticides sold for profit by the dealers and their corporate suppliers.</p>
+      <p>Quick, short-term gains had once pushed Punukula into chemical-dependent agriculture. Now they found that similar immediate rewards were helping speed change in the other direction: the harvest of the next 20 NPM farmers was as good as the harvests of farmers using insecticides, and they came out ahead because instead of investing cash (in short supply) in chemicals, they invested time and labour in NPM practices.</p>
+      <p>By the end of 2000, all the farmers in Punukula village were using NPM rather than chemicals for cotton, and their income was as good as before, with lower expenses. The change gained momentum as NPM became more effective once everyone was using it. The status and economic opportunities of women improved as neem became a source of income for some of them, as they gathered seeds from the surrounding area to sell for NPM in other villages. The improved situation meant that families could afford to put more land under cultivation.</p>
+      <p>In 2004, the panchayat (village government) formally declared Punukula a pesticide-free village. And they have big plans for the future, such as water purification. The village now serves as a model for disseminating NPM to other communities, with around 2000 farmers visiting each year.</p>
+      <p>What began as a few farmers desperate to find a way to farm without poisons has become a movement with the potential to pull an entire region back from ecological disaster.</p>
+    </div>
+    <div class="right">
+      <h2>Questions</h2>
+      <div class="question">
+        <p><strong>Questions 1-4</strong></p>
+        <p>Do the following statements agree with the information given in Reading Passage 1?</p>
+        <p>In boxes 1-4 on your answer sheet, write</p>
+        <p>TRUE if the statement agrees with the information</p>
+        <p>FALSE if the statement contradicts the information</p>
+        <p>NOT GIVEN if there is no information on this</p>
+        <div class="question-item">
+          <p>1. Cotton growing was expected to raise more money than other crops.</p>
+          <label><input type="radio" name="q1" value="TRUE"> TRUE</label>
+          <label><input type="radio" name="q1" value="FALSE"> FALSE</label>
+          <label><input type="radio" name="q1" value="NOT GIVEN"> NOT GIVEN</label>
+        </div>
+        <div class="question-item">
+          <p>2. Some of the local agrochemical dealers had been farmers in the past.</p>
+          <label><input type="radio" name="q2" value="TRUE"> TRUE</label>
+          <label><input type="radio" name="q2" value="FALSE"> FALSE</label>
+          <label><input type="radio" name="q2" value="NOT GIVEN"> NOT GIVEN</label>
+        </div>
+        <div class="question-item">
+          <p>3. Initially the farmers' cotton yields were low.</p>
+          <label><input type="radio" name="q3" value="TRUE"> TRUE</label>
+          <label><input type="radio" name="q3" value="FALSE"> FALSE</label>
+          <label><input type="radio" name="q3" value="NOT GIVEN"> NOT GIVEN</label>
+        </div>
+        <div class="question-item">
+          <p>4. At first, the farmers failed to notice the negative effects on their fields of pesticide use.</p>
+          <label><input type="radio" name="q4" value="TRUE"> TRUE</label>
+          <label><input type="radio" name="q4" value="FALSE"> FALSE</label>
+          <label><input type="radio" name="q4" value="NOT GIVEN"> NOT GIVEN</label>
+        </div>
+      </div>
+      <div class="question">
+        <p><strong>Questions 5-10</strong></p>
+        <p>Complete the notes below.</p>
+        <p>Choose NO MORE THAN TWO WORDS from the passage for each answer.</p>
+        <p>Write your answers in boxes 5-10 on your answer sheet.</p>
+        <p><strong>Non-Pesticide Management Programme</strong></p>
+        <ul>
+          <li>Developed with the aid of SECURE</li>
+          <li>Based on use of an 5<input type="text" id="q5" placeholder="TWO WORDS MAX" /> called neem</li>
+          <li>Neem contains many 6<input type="text" id="q6" placeholder="TWO WORDS MAX" /> that target plant-eating predators</li>
+          <li>Used as a pesticide</li>
+          <li>Neem</li>
+          <li>- 7<input type="text" id="q7" placeholder="TWO WORDS MAX" /> formed by grinding seeds</li>
+          <li>- left 8<input type="text" id="q8" placeholder="TWO WORDS MAX" /> to soak in water</li>
+          <li>- Sprayed regularly</li>
+          <li>- Used as a pesticide and as a fertiliser</li>
+          <li>- added in 9<input type="text" id="q9" placeholder="TWO WORDS MAX" /> form to soil</li>
+          <li>- contains a lot of 10<input type="text" id="q10" placeholder="TWO WORDS MAX" /></li>
+        </ul>
+      </div>
+      <div class="question">
+        <p><strong>Questions 11-13</strong></p>
+        <p>Answer the questions below.</p>
+        <p>Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.</p>
+        <p>Write your answers in boxes 11-13 on your answer sheet.</p>
+        <div class="question-item">
+          <p>11. In which year did farmers finally stop using chemicals on cotton crops in Punukula?</p>
+          <input type="text" id="q11" placeholder="TWO WORDS MAX" />
+        </div>
+        <div class="question-item">
+          <p>12. What did the women of Punukula collect to make money?</p>
+          <input type="text" id="q12" placeholder="TWO WORDS MAX" />
+        </div>
+        <div class="question-item">
+          <p>13. What project do the authorities in Punukula hope to set up in the future?</p>
+          <input type="text" id="q13" placeholder="TWO WORDS MAX" />
+        </div>
+      </div>
+      <button style="padding: 10px 20px;" onclick="submitAnswers()">Submit</button>
+      <div class="result" id="result"></div>
+    </div>
+  </div>
+
+  <!-- Context Menu -->
+  <div id="context-menu" class="context-menu">
+    <div class="context-menu-item" onclick="highlightSelection()">Highlight</div>
+    <div class="context-menu-item" onclick="removeHighlight()">Remove Highlight</div>
+  </div>
+
+  <script>
+    // Overlay
+    document.getElementById('start-btn').onclick = () => {
+      document.getElementById('start-overlay').style.display = 'none';
+      startTimer();
+    };
+
+    // Timer
+    let seconds = 1200;
+    const timerEl = document.getElementById('timer');
+    function updateTimer() {
+      const min = String(Math.floor(seconds / 60)).padStart(2, '0');
+      const sec = String(seconds % 60).padStart(2, '0');
+      timerEl.textContent = `${min}:${sec}`;
+    }
+    function startTimer() {
+      updateTimer();
+      setInterval(() => {
+        if (seconds > 0) {
+          seconds--;
+          updateTimer();
+        }
+      }, 1000);
+    }
+
+    // Night Mode
+    const toggleButton = document.getElementById('modeToggle');
+    toggleButton.onclick = () => {
+      toggleButton.classList.toggle('active');
+      const mode = toggleButton.classList.contains('active') ? 'NIGHT MODE' : 'DAY MODE';
+      toggleButton.querySelector('span').textContent = mode;
+      document.body.classList.toggle('night-mode');
+    };
+
+    // Submission logic
+    const correctAnswers = {
+      q1: 'TRUE',
+      q2: 'NOT GIVEN',
+      q3: 'FALSE',
+      q4: 'TRUE',
+      q5: 'evergreen tree',
+      q6: 'natural pesticides',
+      q7: 'neem powder',
+      q8: 'overnight',
+      q9: 'neem cake',
+      q10: 'nitrogen',
+      q11: '2000',
+      q12: 'neem seeds',
+      q13: 'water purification'
+    };
+    function submitAnswers() {
+      let score = 0;
+      let total = 13;
+      let resultHTML = '';
+      for (let i = 1; i <= total; i++) {
+        let user = '';
+        if (i <= 4) {
+          const selected = document.querySelector(`input[name="q${i}"]:checked`);
+          user = selected ? selected.value : '';
+        } else {
+          user = document.getElementById(`q${i}`).value.trim().toLowerCase();
+        }
+        const correct = correctAnswers[`q${i}`].toLowerCase();
+        const userAnswer = user.toLowerCase();
+        const status = user === '' ? '❌ No answer' : (userAnswer === correct ? '✅ Correct' : '❌ Incorrect');
+        if (userAnswer === correct) score++;
+
+        resultHTML += `<p>Question ${i}: ${status} <br> Your Answer: ${user || 'No answer'} | Correct Answer: ${correctAnswers[`q${i}`]}</p>`;
+      }
+      document.getElementById('result').innerHTML = `<h3>Your Score: ${score}/${total}</h3>${resultHTML}`;
+      document.getElementById('result').style.display = 'block';
+    }
+
+    // Highlighting with Context Menu
+    let contextMenu = document.getElementById('context-menu');
+    let selectedRange = null;
+
+    document.addEventListener('mouseup', (e) => {
+      const selection = window.getSelection();
+      if (selection.toString().length > 0) {
+        selectedRange = selection.getRangeAt(0);
+        const rect = selectedRange.getBoundingClientRect();
+        contextMenu.style.left = `${rect.left + window.scrollX}px`;
+        contextMenu.style.top = `${rect.bottom + window.scrollY + 5}px`;
+        contextMenu.classList.add('active');
+      } else {
+        contextMenu.classList.remove('active');
+      }
+    });
+
+    document.addEventListener('mousedown', (e) => {
+      if (!contextMenu.contains(e.target)) {
+        contextMenu.classList.remove('active');
+      }
+    });
+
+    function highlightSelection() {
+      if (selectedRange) {
+        const span = document.createElement('span');
+        span.className = 'highlighted';
+        try {
+          selectedRange.surroundContents(span);
+        } catch (e) {
+          alert('Highlight error. Try selecting a simpler section.');
+        }
+        contextMenu.classList.remove('active');
+        selectedRange = null;
+      }
+    }
+
+    function removeHighlight() {
+      if (selectedRange) {
+        const parent = selectedRange.commonAncestorContainer;
+        if (parent.nodeType === 3) {
+          const span = parent.parentElement;
+          if (span.classList.contains('highlighted')) {
+            while (span.firstChild) {
+              span.parentNode.insertBefore(span.firstChild, span);
+            }
+            span.parentNode.removeChild(span);
+          }
+        } else if (parent.classList.contains('highlighted')) {
+          while (parent.firstChild) {
+            parent.parentNode.insertBefore(parent.firstChild, parent);
+          }
+          parent.parentNode.removeChild(parent);
+        }
+        contextMenu.classList.remove('active');
+        selectedRange = null;
+      }
+    }
+  </script>
+</body>
+</html>

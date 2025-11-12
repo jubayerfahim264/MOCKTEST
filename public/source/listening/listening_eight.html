@@ -1,0 +1,3473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS CDI Listening Practice</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #ffffff;
+            line-height: 1.4;
+            font-size: 16px;
+            padding-bottom: 90px; /* nav-row height (80px) + some extra spacing */
+        }
+
+        .header {
+            background-color: #ffffff;
+            padding: 12px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 60px;
+        }
+
+        .ielts-logo {
+            display: none;
+        }
+
+        .test-info {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .audio-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 16px;
+        }
+
+        .audio-icon {
+            width: 16px;
+            height: 16px;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon></svg>') no-repeat center;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .telegram-link {
+            color: #0088cc;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .telegram-link:hover {
+            text-decoration: underline;
+        }
+
+        .telegram-link::before {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background-color: currentColor;
+            -webkit-mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23l7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3L3.64 12c-.88-.25-.89-1.37.2-1.64l16.56-6.4c.75-.29 1.4.22 1.2.94l-2.67 12.61c-.22.95-1.13 1.18-1.78.73l-4.5-3.32l-2.23 2.15c-.47.44-1.29.21-1.48-.37z"/></svg>');
+            mask-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23l7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3L3.64 12c-.88-.25-.89-1.37.2-1.64l16.56-6.4c.75-.29 1.4.22 1.2.94l-2.67 12.61c-.22.95-1.13 1.18-1.78.73l-4.5-3.32l-2.23 2.15c-.47.44-1.29.21-1.48-.37z"/></svg>');
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+
+        #volume-slider {
+            -webkit-appearance: none;
+            width: 80px;
+            height: 4px;
+            background: #ddd;
+            outline: none;
+            border-radius: 2px;
+            cursor: pointer;
+        }
+
+        #volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #333;
+            cursor: pointer;
+        }
+
+        #volume-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #333;
+            cursor: pointer;
+            border: none;
+        }
+
+        .icon {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            opacity: 0.7;
+            color: #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .icon:hover {
+            opacity: 1;
+        }
+        
+        #play-pause-btn {
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .main-container {
+            margin-top: 60px;
+            display: flex;
+            background: #ffffff;
+            padding-bottom: 100px; /* Space for bottom nav */
+        }
+
+        .main-container.results-mode {
+            display: flex;
+            flex-direction: row;
+        }
+
+        /* Left Panel */
+        .left-panel {
+            width: 100%;
+            padding: 20px;
+            transition: width 0.4s ease;
+        }
+
+        .main-container.results-mode .left-panel {
+            width: 50%;
+            overflow-y: auto;
+            height: calc(100vh - 195px);
+        }
+
+        /* Right Panel */
+        .right-panel {
+            display: none;
+            width: 50%;
+            padding: 20px;
+            position: relative;
+            border-left: 1px solid #e0e0e0;
+            overflow-y: auto;
+            height: calc(100vh - 195px);
+        }
+
+        #transcription-container h2 {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        #transcription-text {
+            white-space: pre-wrap;
+            font-family: inherit;
+            font-size: 15px;
+            line-height: 1.7;
+        }
+        
+        .transcription-instruction {
+            display: block;
+            margin: 1em 0;
+            font-style: italic;
+            color: #444;
+        }
+
+        .main-container.results-mode .right-panel {
+            display: block;
+            width: 50%;
+            border-left: 1px solid #e0e0e0;
+            border-top: none;
+            height: calc(100vh - 195px);
+            overflow-y: auto;
+        }
+
+        .help-button {
+            background: #4a90e2;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .correct-answer-text {
+            color: #28a745;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .help-button:hover {
+            background: #357abd;
+        }
+
+        .section-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .people-section {
+            margin-bottom: 30px;
+        }
+
+        .people-table {
+            width: 100%;
+            border-collapse: collapse;
+            border: 1px solid #ccc;
+        }
+
+        .people-table th {
+            text-align: left;
+            padding: 10px;
+            font-weight: bold;
+            border: 1px solid #ddd;
+        }
+
+        .people-table td {
+            padding: 8px 10px;
+            border: 1px solid #ddd;
+        }
+
+        .person-name {
+            font-size: 16px;
+        }
+
+        .question-number {
+            background: white;
+            border: 1px solid #4a90e2;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-weight: bold;
+            font-size: 14px;
+            color: #4a90e2;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .assigned-responsibility {
+            background: #f0f0f0;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 14px;
+            border: 1px solid #ddd;
+        }
+
+        .responsibilities-section {
+            margin-bottom: 30px;
+        }
+
+        .responsibility-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .responsibility-item {
+            background: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: move;
+            font-size: 16px;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        .responsibility-item:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .responsibility-item.dragging {
+            opacity: 0.5;
+            transform: rotate(2deg);
+        }
+
+        .questions-section {
+            margin-bottom: 20px;
+        }
+
+        .question-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .instruction {
+            margin-bottom: 20px;
+            font-size: 16px;
+            color: #666;
+        }
+
+        .centered-title {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        /* Map Styles */
+        .map-container {
+            position: relative;
+            margin: 20px auto;
+            width: 100%;
+            max-width: 600px;
+            display: block;
+        }
+        .map-container img {
+            width: 100%;
+            display: block;
+        }
+        .map-drop-zone {
+            position: absolute;
+            width: 13%;
+            height: 15%;
+            border: 2px dashed #999;
+            background-color: rgba(255, 255, 255, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #555;
+            border-radius: 4px;
+            padding: 2px;
+        }
+        .map-drop-zone:hover {
+            background-color: rgba(230, 244, 255, 0.7);
+            border-color: #4a90e2;
+        }
+        .map-drop-zone .drag-item {
+            font-size: 16px;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2px;
+        }
+        .map-options-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+        }
+        .map-options-list .drag-item {
+            width: calc(25% - 10px);
+            text-align: center;
+        }
+
+        /* Navigation Arrows */
+        .nav-arrows {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            display: flex;
+            gap: 5px;
+            z-index: 101;
+        }
+
+        .nav-arrow {
+            width: 50px;
+            height: 50px;
+            background: #333;
+            color: white;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .nav-arrow:hover {
+            background: #555;
+        }
+
+        .nav-arrow:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        /* Bottom Navigation - Exact Match */
+        .nav-row {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #ffffff;
+        
+            padding: 0;
+            display: flex;
+            align-items: center;
+            height: 80px;
+            z-index: 100;
+
+            /* Allow horizontal scrolling on smaller screens */
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .footer__questionWrapper___1tZ46 {
+            display: flex;
+            align-items: center;
+            margin-right: 20px;
+            flex-shrink: 0;
+        }
+
+
+        .footer__questionNo___3WNct {
+            background: none;
+            border: none;
+            padding: 10px 15px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: background-color 0.2s;
+        }
+
+        .footer__questionNo___3WNct:hover {
+            background-color: #f8f9fa;
+        }
+
+        .section-prefix {
+            font-size: 16px;
+        }
+
+        .sectionNr {
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .attemptedCount {
+            font-size: 14px;
+            color: #666;
+            margin-left: 5px;
+            font-weight: 400; /* Normal weight */
+        }
+
+        @media (max-width: 1024px) {
+            .attemptedCount {
+                display: none;
+            }
+        }
+
+        .footer__questionWrapper___1tZ46.selected .attemptedCount {
+            display: none;
+        }
+
+        .footer__subquestionWrapper___9GgoP {
+            display: none;
+            gap: 2px;
+            margin-left: 10px;
+        }
+
+        .footer__questionWrapper___1tZ46.selected .footer__subquestionWrapper___9GgoP {
+            display: flex;
+        }
+
+        .subQuestion {
+            width: 32px;
+            height: 32px;
+            border: 1px solid #ccc;
+            background: white;
+            color: #333;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            border-radius: 2px;
+        }
+
+        .subQuestion.answered {
+            background-color: #e9ecef;
+            border-color: #ddd;
+        }
+        .subQuestion.correct {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+        .subQuestion.incorrect {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .subQuestion:hover {
+            background-color: #f0f0f0;
+            border-color: #999;
+        }
+
+        .subQuestion.active {
+            background-color: #4a90e2;
+            color: white;
+            border-color: #4a90e2;
+        }
+
+        .subQuestion.completed {
+            background-color: #28a745;
+            color: white;
+            border-color: #28a745;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        .footer__deliverButton___3FM07 {
+            margin-left: auto;
+            margin-right: 20px;
+            background-color: #f0f0f0;
+            color: #333;
+            border: 1px solid #ccc;
+            padding: 12px 20px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s, border-color 0.2s;
+            min-width: 170px;
+            justify-content: center;
+        }
+
+        .footer__deliverButton___3FM07:hover {
+            background-color: #e0e0e0;
+            border-color: #bbb;
+        }
+
+        .footer__deliverButton___3FM07:disabled {
+            background: #e9ecef;
+            color: #6c757d;
+            cursor: not-allowed;
+            border-color: #ddd;
+        }
+
+        .fa-check::before {
+            content: "✓";
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Context Menu */
+        .context-menu {
+            position: absolute;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            z-index: 1000;
+            display: none;
+            min-width: 140px;
+        }
+
+        .context-menu-item {
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .context-menu-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .context-menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .highlight {
+            background-color: #ffff00;
+        }
+
+        .comment-highlight {
+            background-color: #90EE90;
+            position: relative;
+            cursor: help;
+        }
+
+        .comment-tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 14px;
+            white-space: nowrap;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .comment-highlight:hover .comment-tooltip {
+            opacity: 1;
+        }
+
+        .question {
+            margin-bottom: 40px;
+        }
+        .question p {
+            margin-bottom: 10px;
+        }
+        .question ul, .question .people-table {
+            margin-top: 0;
+        }
+        .question-prompt {
+            margin-bottom: 20px;
+        }
+        .question ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .question ul li {
+            margin-bottom: 5px;
+        }
+        .answer-input {
+            border: 1px solid #888;
+            border-radius: 4px;
+            background-color: #fff;
+            padding: 4px 8px;
+            font-size: 16px;
+            text-align: center;
+            margin-right: 4px;
+            margin-left: 4px;
+            width: 140px;
+            max-width: 160px;
+            min-width: 120px;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+            height: 24px;
+            min-height: 24px;
+            line-height: 1.2;
+            vertical-align: middle;
+        }
+        .answer-input::placeholder {
+            color: #999;
+            font-weight: bold;
+            text-align: center;
+        }
+        .answer-input.correct {
+            border-color: #28a745;
+            background-color: #e9f7ef;
+        }
+        .answer-input.incorrect {
+            border-color: #dc3545;
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        .answer-input {
+    z-index: 10;
+    position: relative;
+    pointer-events: auto;
+}
+        .drag-drop-container {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            align-items: flex-start;
+        }
+        .recommendations-box {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            background-color: #f9f9f9;
+            min-height: 200px;
+        }
+        .drag-item {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 6px 8px;
+            border-radius: 4px;
+            cursor: move;
+            font-size: 16px;
+            transition: all 0.2s;
+            user-select: none;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            text-align: center;
+            line-height: 1.2;
+            max-width: 100%;
+            box-sizing: border-box;
+        }
+        .drag-item:hover {
+            background: #e9ecef;
+        }
+        .drag-item.dragging {
+            opacity: 0.5;
+            transform: rotate(2deg);
+        }
+        .drop-zone {
+            border: 1px dashed #ccc;
+            border-radius: 4px;
+            min-height: 40px;
+            height: auto;
+            max-width: 120px;
+            min-width: 100px;
+            transition: background-color 0.2s, border-color 0.2s;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            text-align: center;
+            line-height: 1.2;
+        }
+        .drop-zone.drag-over {
+            background-color: #e6f4ff;
+            border-color: #4a90e2;
+        }
+        .drop-zone.correct {
+            background-color: #e9f7ef;
+            border-color: #28a745;
+            border-style: solid;
+        }
+        .drop-zone.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+            border-style: solid;
+        }
+        .drop-zone .drag-item {
+            cursor: default;
+        }
+        .drag-item.selected {
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 1px #4a90e2;
+        }
+        .questions-container {
+            width: 50%;
+        }
+        audio {
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        .part-header {
+            background-color: #f1f2ec;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+        .part-header p {
+            margin: 0;
+        }
+
+        .question li.correct {
+            color: #155724;
+            font-weight: bold;
+        }
+        .question li.incorrect {
+            color: #721c24;
+        }
+        .question li.correct::before {
+            content: '✔ ';
+            color: #28a745;
+        }
+        .question li.incorrect::before {
+            content: '✖ ';
+            color: #dc3545;
+        }
+
+        .example-box {
+            border: 1px solid #ddd;
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+
+        .timer-container {
+            display: none; /* Timer hidden */
+            color: #333;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .timer-container .timer-tooltip {
+            display: none;
+        }
+
+        .audio-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(40, 40, 40, 0.9);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            text-align: center;
+        }
+        .audio-modal-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            max-width: 500px;
+            padding: 20px;
+        }
+        .audio-modal-content p {
+            font-size: 16px;
+            line-height: 1.5;
+            color: #eee;
+        }
+        .audio-modal-icon {
+            margin-bottom: 20px;
+        }
+        .modal-play-btn {
+            background-color: #000;
+            color: white;
+            border: 1px solid white;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background-color 0.2s;
+        }
+        .modal-play-btn:hover {
+            background-color: #333;
+        }
+        #goto-widget {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        #goto-input {
+            width: 80px;
+            padding: 4px 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        #goto-btn {
+            padding: 4px 10px;
+            border: 1px solid #ccc;
+            background-color: #f0f0f0;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        @keyframes flash {
+            0% { background-color: #e6f4ff; }
+            100% { background-color: transparent; }
+        }
+
+        .question.flash {
+            animation: flash 1s ease-out;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            width: 100%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .modal-header h2 {
+            font-size: 24px;
+            color: #333;
+        }
+        .modal-close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #888;
+            line-height: 1;
+        }
+        .modal-close-btn:hover {
+            color: #333;
+        }
+        #score-summary {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        #result-details table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        #result-details th, #result-details td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        #result-details th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        #result-details td:nth-child(1) {
+            font-weight: bold;
+            text-align: center;
+        }
+        .result-correct {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .result-incorrect {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .context-menu-icon {
+            width: 16px;
+            height: 16px;
+            display: inline-block;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+
+        .matching-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+            margin-top: 20px;
+            align-items: flex-start;
+        }
+        .matching-table {
+            flex: 4;
+            border-collapse: collapse;
+        }
+        .matching-table th, .matching-table td {
+            border: 1px solid #ddd;
+            padding: 6px 12px;
+            text-align: left;
+            vertical-align: middle;
+        }
+        .matching-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .matching-table .drop-zone {
+            min-height: 35px;
+            height: 35px;
+            width: 100%;
+            max-width: none;
+            min-width: 300px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            flex-wrap: nowrap;
+            background-color: #fff;
+            border: 1px dashed #ccc;
+            border-radius: 4px;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            text-align: left;
+            line-height: 1.2;
+        }
+        .matching-table .drop-zone .drag-item {
+            width: auto;
+            max-width: none;
+            text-align: left;
+            padding: 6px 8px;
+            font-size: 16px;
+            line-height: 1.2;
+            word-break: break-word;
+            overflow-wrap: break-word;
+            box-sizing: border-box;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            margin: 2px;
+        }
+        .matching-options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            flex: 1;
+            background-color: transparent;
+            padding: 0;
+            border: none;
+            min-height: 250px;
+            min-width: 280px; /* ensure enough width for long option text to stay on one line */
+        }
+        .matching-options-list .drag-item {
+            width: 100%;
+        }
+        .matching-question-item .drop-zone .placeholder {
+            color: #999;
+            font-weight: bold;
+        }
+
+        .option strong,
+        .question ul li label strong {
+            display: none;
+        }
+
+        /* Mobile selection toolbar */
+        .mobile-selection-menu {
+            position: absolute;
+            background: #333;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            display: flex;
+            gap: 8px;
+            z-index: 3000;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+        }
+        .mobile-selection-menu button {
+            background: transparent;
+            border: 1px solid #fff;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .mobile-selection-menu.hidden {
+            display: none;
+        }
+
+        /* === MCQ table styling for Questions 11-15 === */
+        .mcq-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .mcq-table th,
+        .mcq-table td {
+            border: 1px solid #ddd;
+            padding: 8px 12px;
+            vertical-align: middle;
+            text-align: center;
+        }
+        .mcq-table th {
+            background-color: #1e6de6; /* vibrant blue header like screenshot */
+            color: #ffffff;
+            font-weight: 600;
+            text-align: center;
+        }
+        .mcq-table th:first-child {
+            text-align: left;
+        }
+        .mcq-table tbody td:first-child {
+            font-weight: 500;
+            text-align: left;
+        }
+        .mcq-table tr:nth-child(even) td {
+            background-color: #f8faff; /* subtle alternating row colour */
+        }
+        .mcq-table input[type="radio"] {
+            transform: scale(1.1);
+            cursor: pointer;
+        }
+        /* list of options (A, B, C) shown above the table */
+        .mcq-options {
+            list-style: none;
+            padding-left: 0;
+            margin: 10px 0;
+        }
+        .mcq-options li {
+            margin-bottom: 4px;
+            font-size: 16px;
+        }
+
+        /* Compact single-choice list */
+        .single-choice-container { margin: 10px 0; display: flex; flex-direction: column; gap: 18px; }
+        .single-choice label { display: block; margin-left: 20px; margin-top: 4px; font-size: 16px; }
+
+        .aligned-form .question-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .aligned-form .question-label {
+            width: 230px;
+            padding-right: 10px;
+        }
+
+        /* Responsive adjustments for tablets */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .right-panel, .main-container.results-mode .right-panel {
+                display: none;
+            }
+            .left-panel, .main-container.results-mode .left-panel {
+                width: 100%;
+                padding: 20px 10px;
+                height: auto; /* Reset height for mobile */
+            }
+            .questions-container {
+                width: 100%;
+            }
+        }
+
+        .single-choice label.correct {
+            color: #155724;
+            font-weight: bold;
+        }
+        .single-choice label.correct::before {
+            content: '✔ ';
+            color: #28a745;
+        }
+        .single-choice label.incorrect {
+            color: #721c24;
+            text-decoration: line-through;
+        }
+        .single-choice label.incorrect::before {
+            content: '✖ ';
+            color: #dc3545;
+        }
+        .mcq-table tbody tr.correct {
+            background-color: #d4edda !important;
+            color: #155724;
+            font-weight: bold;
+        }
+        .mcq-table tbody tr.incorrect {
+            background-color: #f8d7da !important;
+            text-decoration: line-through;
+        }
+        .mcq-table tbody tr.incorrect td {
+            color: #721c24;
+        }
+
+        /* New Audio Player Styles */
+        .audio-player-container {
+            position: fixed;
+            top: 65px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            max-width: 90%;
+            height: 40px;
+            background: #f9f9f9;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            z-index: 99;
+            gap: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .main-container {
+            margin-top: 115px;
+        }
+        .player-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .player-btn svg {
+            width: 20px;
+            height: 20px;
+            fill: #333;
+        }
+        .progress-container {
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        #progress-bar {
+            flex-grow: 1;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 4px;
+            background: #ddd;
+            outline: none;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+        #progress-bar::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4a90e2;
+            cursor: pointer;
+        }
+        #progress-bar::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #4a90e2;
+            cursor: pointer;
+            border: none;
+        }
+        #current-time, #total-duration {
+            font-size: 12px;
+            color: #555;
+            min-width: 35px;
+            text-align: center;
+        }
+        .controls-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .volume-container {
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+        #new-volume-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 60px;
+            height: 3px;
+            background: #ccc;
+            outline: none;
+            border-radius: 2px;
+            cursor: pointer;
+            margin-left: 8px;
+            display: block; 
+        }
+    
+        #new-volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #333;
+        }
+        #new-volume-slider::-moz-range-thumb {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #333;
+            border: none;
+        }
+        .speed-container {
+            position: relative;
+        }
+        #speed-btn {
+            font-size: 12px;
+            font-weight: 600;
+            color: #333;
+            background-color: #e9ecef;
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 4px 8px;
+        }
+        #speed-options {
+            position: absolute;
+            top: calc(100% + 5px); /* Position below the button with a small gap */
+            right: 0;
+            background: white;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            z-index: 100;
+        }
+        #speed-options div {
+            padding: 8px 15px;
+            cursor: pointer;
+        }
+        #speed-options div:hover {
+            background-color: #f0f0f0;
+        }
+
+        /* Flowchart styles */
+        .flowchart-container {
+            border: 1px solid #ccc;
+            padding: 0 20px;
+        }
+        .flowchart-step {
+            text-align: center;
+            margin: 0;
+            padding: 20px 0;
+            border-top: 1px solid #ddd;
+        }
+        .flowchart-step:first-child {
+            border-top: none;
+            padding-top: 20px;
+            margin-top: 0;
+        }
+        .flowchart-arrow {
+            text-align: center;
+            margin: 0;
+            padding: 15px 0;
+            font-size: 20px;
+            color: #555;
+            border-top: 1px solid #ddd;
+        }
+        .flowchart-split {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: 20px;
+            border-top: 1px solid #ddd;
+        }
+        .flowchart-split-col {
+            width: 48%;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .flowchart-split .flowchart-step {
+            border-top: none;
+            padding-top: 0;
+            margin-top: 0;
+            flex-grow: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 0;
+        }
+        .flowchart-split .flowchart-arrow {
+            border-top: none;
+            padding: 15px 0;
+        }
+
+
+        /* Responsive adjustments for tablets */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .right-panel, .main-container.results-mode .right-panel {
+                display: none;
+            }
+            .left-panel, .main-container.results-mode .left-panel {
+                width: 100%;
+                padding: 20px 10px;
+                height: auto; /* Reset height for mobile */
+            }
+            .questions-container {
+                width: 100%;
+            }
+            
+            /* Adjust input boxes for tablets */
+            .answer-input {
+                width: 90px;
+                max-width: 110px;
+                font-size: 15px;
+            }
+            
+            .drop-zone {
+                max-width: 200px;
+                min-width: 150px;
+            }
+            
+            .matching-table .drop-zone {
+                max-width: 200px;
+                min-width: 150px;
+            }
+        }
+        
+        /* Responsive adjustments for mobile phones */
+        @media (max-width: 768px) {
+            .answer-input {
+                width: 80px;
+                max-width: 100px;
+                font-size: 14px;
+                padding: 2px 4px;
+            }
+            
+            .drop-zone {
+                max-width: 180px;
+                min-width: 120px;
+                font-size: 14px;
+            }
+            
+            .matching-table .drop-zone {
+                max-width: 180px;
+                min-width: 120px;
+            }
+            
+            .drag-item {
+                font-size: 16px;
+                padding: 4px 6px;
+            }
+            
+            .matching-table .drop-zone .drag-item {
+                font-size: 16px;
+            }
+            
+            /* Ensure drag-drop containers are more mobile-friendly */
+            .drag-drop-container {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .matching-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+        
+        /* Extra small screens */
+        @media (max-width: 480px) {
+            .answer-input {
+                width: 70px;
+                max-width: 90px;
+                font-size: 13px;
+            }
+            
+            .drop-zone {
+                max-width: 90px;
+                min-width: 70px;
+            }
+            
+            .matching-table .drop-zone {
+                max-width: 90px;
+                min-width: 70px;
+            }
+        }
+        .support-button {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 8px 16px;
+    background-color: #4CAF50;
+    color: white;
+    text-decoration: none;
+    border-radius: 4px;
+    font-family: Arial, sans-serif;
+    font-size: 14px;
+    transition: background-color 0.3s ease;
+}
+
+.support-button:hover {
+    background-color: #45a049;
+}
+
+.support-button:active {
+    background-color: #3d8b40;
+}
+    </style>
+</head>
+<body>
+
+          <!-- Name Input Modal -->
+<div id="nameModal" style="
+position: fixed;
+top: 0; left: 0;
+width: 100%; height: 100%;
+background: rgba(0,0,0,0.6);
+display: flex; align-items: center; justify-content: center;
+z-index: 9999;">
+
+<div style="
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    width: 300px;">
+    
+    <h2>Enter your name</h2>
+    <input type="text" id="usernameInput" placeholder="Your name" style="
+        width: 100%;
+        padding: 8px;
+        margin: 10px 0;
+        border: 1px solid #ccc;
+        border-radius: 5px;">
+    <br>
+    <button id="saveNameBtn" style="
+        padding: 8px 15px;
+        background: #4CAF50;
+        color: white;
+        border: none;
+        border-radius: 5px;
+        cursor: pointer;">Start Test</button>
+</div>
+
+
+</div>
+    <div class="header">
+        <a href="https://linktr.ee/shaxriyorshavkatov" class="support-button">Follow on social media</a>
+
+        <div class="timer-container">
+            <span class="timer-display">60:00</span>
+        </div>
+        <div class="user-name-display">
+            <strong>Welcome, <span id="userNameHeader"></span>!</strong> 
+         </div>
+        <div class="header-icons">
+        </div>
+
+
+    </div>
+
+
+
+    <div class="audio-player-container">
+        <button id="play-pause-btn" class="player-btn">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <div class="progress-container">
+            <span id="current-time">0:00</span>
+            <input type="range" id="progress-bar" value="0" step="1" style="width: 100%;">
+            <span id="total-duration">0:00</span>
+        </div>
+        <div class="controls-container">
+            <div class="volume-container">
+                <button id="volume-btn" class="player-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path></svg>
+                </button>
+                <input type="range" id="new-volume-slider" min="0" max="1" step="0.01" value="1">
+            </div>
+            <div class="speed-container">
+                <button id="speed-btn" class="player-btn">1x</button>
+                <div id="speed-options" class="hidden">
+                    <div data-speed="0.5">0.5x</div>
+                    <div data-speed="0.75">0.75x</div>
+                    <div data-speed="1">1x</div>
+                    <div data-speed="1.25">1.25x</div>
+                    <div data-speed="1.5">1.5x</div>
+                    <div data-speed="2">2x</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <form autocomplete="off">
+    <div class="main-container">
+
+
+        <!-- Left Panel -->
+        <div class="left-panel">
+            
+            <div id="part-1" class="question-part">
+                <div class="part-header">
+                    <p><strong>Part 1</strong></p>
+                    <p>Listen and answer questions 1–10.</p>
+                </div>
+                <div class="questions-container">
+                    <div class="question">
+                        <div class="question-prompt">
+                            <p><strong>Questions 1-10</strong></p>
+                            <p>Complete the notes below.</p>
+                            <p>Write <strong>ONE WORD AND/OR A NUMBER</strong> for each answer.</p>
+                        </div>
+                        <div style="border: 1px solid #000000; padding: 15px;"> <p class="centered-title">Revision Note</p>
+                            <div style="font-family: Arial, sans-serif; line-height: 1.6;">
+                                
+                                <ul style="list-style-type: none; padding-left: 20px;">
+                                    <li>&bull;&nbsp;&nbsp;Problem with: the brochure sample</li>
+                                    <li>&bull;&nbsp;&nbsp;Company name: <input type="text" id="q1" class="answer-input" placeholder="1" style="width: 120px; margin-right: 5px;"> Hotel Chains</li>
+                                    <li>&bull;&nbsp;&nbsp;Letters of the <input type="text" id="q2" class="answer-input" placeholder="2" style="width: 120px; margin-right: 5px;"> should be bigger.</li>
+                                    <li>&bull;&nbsp;&nbsp;The information of the <input type="text" id="q3" class="answer-input" placeholder="3" style="width: 120px; margin-right: 5px;"> should be removed.</li>
+                                    <li>&bull;&nbsp;&nbsp;Change the description under the top photo to <input type="text" id="q4" class="answer-input" placeholder="4" style="width: 120px; margin-right: 5px;"></li>
+                                    <li>&bull;&nbsp;&nbsp;Use the picture with the <input type="text" id="q5" class="answer-input" placeholder="5" style="width: 120px; margin-right: 5px;"> of the hotel.</li>
+                                    <li>&bull;&nbsp;&nbsp;The <input type="text" id="q6" class="answer-input" placeholder="6" style="width: 120px; margin-right: 5px;"> should be in red print.</li>
+                                    <li>&bull;&nbsp;&nbsp;Translate into <input type="text" id="q7" class="answer-input" placeholder="7" style="width: 120px; margin-right: 5px;"></li>
+                                    <li>&bull;&nbsp;&nbsp;Deadline: by the end of <input type="text" id="q8" class="answer-input" placeholder="8" style="width: 120px; margin-right: 5px;"></li>
+                                    <li>&bull;&nbsp;&nbsp;Address: No. <input type="text" id="q9" class="answer-input" placeholder="9" style="width: 80px; margin-right: 5px;"> Green Drive, <input type="text" id="q10" class="answer-input" placeholder="10" style="width: 120px; margin-right: 5px;">, NY21300</li>
+                                </ul>
+                            </div></div>
+                        
+                    </div>
+                </div>
+            </div>
+
+            <div id="part-2" class="question-part hidden">
+                <div class="part-header">
+                    <p><strong>Section 2</strong></p>
+                    <p>Questions 11–16</p>
+                    <p>Choose the correct letter, <strong>A, B or C</strong>.</p>
+                </div>
+            
+                <div class="questions-container">
+                    <!-- Questions 11–16 -->
+                    <div class="question">
+                        <div class="single-choice-container">
+                            <div class="single-choice">
+                                <p><strong>11</strong> The most famous view in this park is</p>
+                                <label><input type="radio" name="q11" value="A">&nbsp;&nbsp;the largest waterfall worldwide.</label>
+                                <label><input type="radio" name="q11" value="B">&nbsp;&nbsp;the longest river in the world.</label>
+                                <label><input type="radio" name="q11" value="C">&nbsp;&nbsp;the biggest sub-tropical rainforest in the world.</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>12</strong> According to the tour guide, what is best to do on top of the mountain?</p>
+                                <label><input type="radio" name="q12" value="A">&nbsp;&nbsp;having a picnic</label>
+                                <label><input type="radio" name="q12" value="B">&nbsp;&nbsp;taking photos</label>
+                                <label><input type="radio" name="q12" value="C">&nbsp;&nbsp;strolling about</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>13</strong> What did the tour guide recommend for more experienced walkers?</p>
+                                <label><input type="radio" name="q13" value="A">&nbsp;&nbsp;the mountain trail</label>
+                                <label><input type="radio" name="q13" value="B">&nbsp;&nbsp;the Bush Track</label>
+                                <label><input type="radio" name="q13" value="C">&nbsp;&nbsp;the Creek Circuit</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>14</strong> What is mentioned about the transport in the park?</p>
+                                <label><input type="radio" name="q14" value="A">&nbsp;&nbsp;Bicycles can be hired.</label>
+                                <label><input type="radio" name="q14" value="B">&nbsp;&nbsp;Trams are available for tourists.</label>
+                                <label><input type="radio" name="q14" value="C">&nbsp;&nbsp;It is included in the bill.</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>15</strong> Which activity is provided for adults all year round?</p>
+                                <label><input type="radio" name="q15" value="A">&nbsp;&nbsp;abseiling</label>
+                                <label><input type="radio" name="q15" value="B">&nbsp;&nbsp;bungee jumping</label>
+                                <label><input type="radio" name="q15" value="C">&nbsp;&nbsp;paragliding</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>16</strong> What should the visitors do before they go to the restaurant?</p>
+                                <label><input type="radio" name="q16" value="A">&nbsp;&nbsp;make bookings</label>
+                                <label><input type="radio" name="q16" value="B">&nbsp;&nbsp;inquire about availability</label>
+                                <label><input type="radio" name="q16" value="C">&nbsp;&nbsp;collect the meal ticket at the reception</label>
+                            </div>
+                        </div>
+                    </div>
+            
+                    <!-- Questions 17–20 -->
+                    <div class="question" style="margin-top: 20px;">
+                        <div class="question-prompt">
+                            <p><strong>Questions 17–20</strong></p>
+                            <p>Label the plan below.</p>
+                            <p>Write the correct letter, <strong>A–I</strong>, next to Questions 17–20.</p>
+                        </div>
+            
+                        <div>
+                            <h3 style="text-align: center; margin-bottom: 20px;">Park Plan</h3>
+                            <div style="display: flex; flex-direction: column; gap: 20px;">
+                                <div>
+                                    <img src="https://ieltstrainingonline.com/wp-content/uploads/2020/03/4-1-q17-20-962x1024.jpg" alt="Park Plan Map" style="width: 60%; max-width: 700px; height: auto; border: 1px solid #ddd; border-radius: 4px; display: block; margin: 0 auto;">
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 15px;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <span style="font-weight: 500;">17 Campsite</span>
+                                        <select class="answer-input" id="q17" style="width: 80px; text-align: center; padding: 4px;">
+                                            <option value="">Select</option>
+                                            <option value="A">A</option>
+                                            <option value="B">B</option>
+                                            <option value="C">C</option>
+                                            <option value="D">D</option>
+                                            <option value="E">E</option>
+                                            <option value="F">F</option>
+                                            <option value="G">G</option>
+                                            <option value="H">H</option>
+                                            <option value="I">I</option>
+                                        </select>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <span style="font-weight: 500;">18 Business Centre</span>
+                                        <select class="answer-input" id="q18" style="width: 80px; text-align: center; padding: 4px;">
+                                            <option value="">Select</option>
+                                            <option value="A">A</option>
+                                            <option value="B">B</option>
+                                            <option value="C">C</option>
+                                            <option value="D">D</option>
+                                            <option value="E">E</option>
+                                            <option value="F">F</option>
+                                            <option value="G">G</option>
+                                            <option value="H">H</option>
+                                            <option value="I">I</option>
+                                        </select>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <span style="font-weight: 500;">19 Museum</span>
+                                        <select class="answer-input" id="q19" style="width: 80px; text-align: center; padding: 4px;">
+                                            <option value="">Select</option>
+                                            <option value="A">A</option>
+                                            <option value="B">B</option>
+                                            <option value="C">C</option>
+                                            <option value="D">D</option>
+                                            <option value="E">E</option>
+                                            <option value="F">F</option>
+                                            <option value="G">G</option>
+                                            <option value="H">H</option>
+                                            <option value="I">I</option>
+                                        </select>
+                                    </div>
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <span style="font-weight: 500;">20 Cafe</span>
+                                        <select class="answer-input" id="q20" style="width: 80px; text-align: center; padding: 4px;">
+                                            <option value="">Select</option>
+                                            <option value="A">A</option>
+                                            <option value="B">B</option>
+                                            <option value="C">C</option>
+                                            <option value="D">D</option>
+                                            <option value="E">E</option>
+                                            <option value="F">F</option>
+                                            <option value="G">G</option>
+                                            <option value="H">H</option>
+                                            <option value="I">I</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="part-3" class="question-part hidden">
+                <div class="part-header">
+                    <p><strong>Part 3</strong></p>
+                    <p>Listen and answer questions 21–30.</p>
+                </div>
+                <div class="questions-container">
+                    <div class="question">
+                        <div class="question-prompt">
+                            <p><strong>Questions 21-26</strong></p>
+                            <p>Choose the correct letter, <strong>A, B or C</strong>.</p>
+                        </div>
+                        <p class="centered-title">Reflective Journal Assignment</p>
+                        <div class="single-choice-container">
+                            <div class="single-choice">
+                                <p><strong>21</strong>   What should be firstly included in the reflective journal?</p>
+                                <label><input type="radio" name="q21" value="A"> A   topics he is going to talk about</label>
+                                <label><input type="radio" name="q21" value="B"> B   study aims for the module</label>
+                                <label><input type="radio" name="q21" value="C"> C   suggestions from others</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>22</strong>   The woman has got</p>
+                                <label><input type="radio" name="q22" value="A"> A   a lot of friends to help her.</label>
+                                <label><input type="radio" name="q22" value="B"> B   several books that may be useful.</label>
+                                <label><input type="radio" name="q22" value="C"> C   sufficient resources showing that she is a good technology user.</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>23</strong>   What was the man's biggest achievement in the past?</p>
+                                <label><input type="radio" name="q23" value="A"> A   He worked as a waiter in a restaurant.</label>
+                                <label><input type="radio" name="q23" value="B"> B   He got an offer to lead a team.</label>
+                                <label><input type="radio" name="q23" value="C"> C   He became the chairman of the Student Union.</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>24</strong>   The man decides to</p>
+                                <label><input type="radio" name="q24" value="A"> A   do it by himself.</label>
+                                <label><input type="radio" name="q24" value="B"> B   find a tutor.</label>
+                                <label><input type="radio" name="q24" value="C"> C   listen to others.</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>25</strong>   What is the man's attitude after the discussion?</p>
+                                <label><input type="radio" name="q25" value="A"> A   He thinks it is useless.</label>
+                                <label><input type="radio" name="q25" value="B"> B   He is looking forward to doing the assignment</label>
+                                <label><input type="radio" name="q25" value="C"> C   He feels uncertain about it.</label>
+                            </div>
+                            <div class="single-choice">
+                                <p><strong>26</strong>   What should be shown in the man's reflective journal?</p>
+                                <label><input type="radio" name="q26" value="A"> A   self-awareness</label>
+                                <label><input type="radio" name="q26" value="B"> B   mistakes</label>
+                                <label><input type="radio" name="q26" value="C"> C   achievements</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="question">
+                        <div class="question-prompt">
+                            <p><strong>Questions 27-30</strong></p>
+                            <p>What is the woman's attitude toward each of the following activities of study?</p>
+                            <p>Choose <strong>FOUR</strong> answers from the box and write the correct letter, <strong>A-E</strong>, next to questions 27-30.</p>
+                       
+                        </div>
+                        <div class="matching-container">
+                            <table class="matching-table">
+                                <thead>
+                                    <tr>
+                                        <th>Activity</th>
+                                        <th>Answer</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>27</strong>   writing an essay</td>
+                                        <td><div class="drop-zone" data-question-id="27" data-question="q27"><span class="placeholder">27</span></div></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>28</strong>   taking exams</td>
+                                        <td><div class="drop-zone" data-question-id="28" data-question="q28"><span class="placeholder">28</span></div></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>29</strong>   making class notes</td>
+                                        <td><div class="drop-zone" data-question-id="29" data-question="q29"><span class="placeholder">29</span></div></td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>30</strong>   taking presentation notes</td>
+                                        <td><div class="drop-zone" data-question-id="30" data-question="q30"><span class="placeholder">30</span></div></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <div class="matching-options-list">
+                                <div class="drag-item" draggable="true" data-option-id="A">A define a problem</div>
+                                <div class="drag-item" draggable="true" data-option-id="B">B independent learning</div>
+                                <div class="drag-item" draggable="true" data-option-id="C">C develop study skills</div>
+                                <div class="drag-item" draggable="true" data-option-id="D">D gain confidence</div>
+                                <div class="drag-item" draggable="true" data-option-id="E">E find it difficult</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="part-4" class="question-part hidden">
+                <div class="part-header">
+                    <p><strong>Part 4</strong></p>
+                    <p>Listen and answer questions 31–40.</p>
+                </div>
+                <div class="questions-container">
+                    <div class="question">
+                        <div class="question-prompt">
+                            <p><strong>Questions 31-40</strong></p>
+                            <p>Complete the notes below.</p>
+                            <p>Write <strong>ONE WORD ONLY</strong> for each answer.</p>
+                        </div>
+                        <div style="border: 1px solid #000000; padding: 15px;"> <p class="centered-title">Penguins in Africa</p>
+                        <p><strong>Appearance and lifestyle</strong></p>
+                        <ul style="list-style-type: none; padding-left: 20px;">
+                            <li>&bull;&nbsp;&nbsp;They are also called Jackass Penguins for the sound they make.</li>
+                            <li>&bull;&nbsp;&nbsp;The <input type="text" class="answer-input" id="q31" placeholder="31"> of their body remains constant.</li>
+                            <li>&bull;&nbsp;&nbsp;They restrict their <input type="text" class="answer-input" id="q32" placeholder="32"> on land from dusk till dawn.</li>
+                            <li>&bull;&nbsp;&nbsp;They cannot fly because they have heavy <input type="text" class="answer-input" id="q33" placeholder="33"></li>
+                            <li>&bull;&nbsp;&nbsp;They nest under <input type="text" class="answer-input" id="q34" placeholder="34"></li>
+                            <li>&bull;&nbsp;&nbsp;They eat tree <input type="text" class="answer-input" id="q35" placeholder="35"></li>
+                        </ul>
+                        <p><strong>Predators</strong></p>
+                        <ul style="list-style-type: none; padding-left: 20px;">
+                            <li>&bull;&nbsp;&nbsp;seals</li>
+                            <li>&bull;&nbsp;&nbsp;<input type="text" class="answer-input" id="q36" placeholder="36"></li>
+                            <li>&bull;&nbsp;&nbsp;seagulls (eat the penguin <input type="text" class="answer-input" id="q37" placeholder="37">)</li>
+                        </ul>
+                        <p><strong>Threats</strong></p>
+                        <ul style="list-style-type: none; padding-left: 20px;"> 
+                            <li>&bull;&nbsp;&nbsp;They lose <input type="text" class="answer-input" id="q38" placeholder="38"> in winter.</li>
+                            <li>&bull;&nbsp;&nbsp;They are fighting for nesting <input type="text" class="answer-input" id="q39" placeholder="39"> and food because of human activities</li>
+                            <li>&bull;&nbsp;&nbsp;In order to improve survivorship, it is helpful to increase the <input type="text" class="answer-input" id="q40" placeholder="40"> of their genes.</li>
+                        </ul>
+                    </div>
+
+                            
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+
+        <!-- Right Panel -->
+        <div class="right-panel">
+            <div id="transcription-container">
+                <h2>Transcription</h2>
+                <pre id="transcription-text"></pre>
+            </div>
+        </div>
+    </div>
+    </form>
+    <div id="transcription-data" style="display:none;">
+        <div data-part="1"><strong>SECTION 1</strong>
+                <div class="et_pb_text_inner"><h3><span style="font-size: xx-large;"><strong>SECTION 1</strong></span></h3>
+                    <h4><span style="font-size: x-large;"><strong></strong></span></h4>
+                    <h4><strong style="font-size: large; color: #666666;"></strong></h4>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Good afternoon. Welcome to Matrix Printing. I’m John Smith. How can I help you?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Good afternoon. I’m here to reprint a brochure for our hotel. There are some pages that need revising.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Sure, how may I address you?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong><u>Oh, I’m Mary Jane from Central Hotel Chains</u> (Q1)</strong>. Nice to meet you. I’ve got samples of the previous version.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; I assume it is your company’s advertising brochure?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Yes.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; What exactly is the problem?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Well, it was printed the year before, so some of the information is already out-of-date. There are also a couple of problems with the layout. <strong><u>Firstly, the letters of the address on the front page are far too small</u></strong> <strong>(Q2)</strong>. It’s hard to see when glancing at the cover.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; How big do you need it to be?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Increase the letters by 3 font sizes.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Just a minute. Let me take notes of your requirements… OK, what else needs changing?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong><u>The information regarding the pool should be deleted, because it is currently under renovation and is not available</u></strong>. <strong>(Q3)</strong></span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; So all of the relevant descriptions on page 2 should be removed? What do we replace it with? We can’t just leave the whole page blank.</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Just fill it in with the introduction of our newly-opened gym. I’ve included all the relevant information here in this flash drive.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Let me check…Um. I see. No problem then.</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong><u>What is also bothering us is that the description under the top photo on page 4 is incorrect. The wore lounge needs to be replaced with reception</u></strong>. <strong>(Q4)</strong></span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Fully noted. Is that all?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; No, there is more. Turn to page 5. We feel that showing merely the picture of our exterior and interior decoration does not fully represent the appeal of our hotel. <strong><u>On second thought, we’ve decided to use a picture with the view of the hotel</u></strong>. <strong>(Q5)</strong></span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Do you have the original copy of the picture?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Yes, it is also enclosed in the flash drive.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; OK, we’ll reedit the whole layout of the photos.</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Great.</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Let’s turn to the next page.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Yes, what’s wrong with that? It seems perfectly fine to me.</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; At first sight, it seems fine. <strong><u>But according to the feedback of the customers, the prices do not stand out, so we want to change the print from black to red to make it pop out</u></strong>. <strong>(Q6)</strong></span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; OK. I’ve made notes of all your requests. Is there anything else?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; I appreciate it. Just one final request. <strong><u>Could you translate the whole brochure into Spanish</u></strong> <strong>(Q7)</strong>? We have customers worldwide, you know, especially those from Latin countries.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; No problem. What about other languages, like Japanese, Chinese or German? These are our most popular target languages.</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; I have to ask the manager about the Chinese version. There’s been a surging number of Chinese clients during recent years. However, we don’t need German or Japanese translations as we currently don’t have many customers from those two countries.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Sure. Just keep me updated.</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; So roughly when could we get the revised print? <strong><u>We need it before the end of July</u></strong>. <strong>(Q8)</strong></span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; It’s late June now. Roughly it’ll take 3 weeks to reedit, so it will definitely be ready before the deadline.</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Great.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; To where shall we send the samples?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong>The address is No. 9 Green Drive, Cliffton, NY21300</strong>. <strong>(Q9)</strong></span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; How do you spell Cliffton?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; C-L-I-double F-T-O-N, Cliffton.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; And the telephone number?</span></p>
+                    <p><span style="font-size: large;">Customer: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; <strong><u>It’s 9-0-3-0-3-6-6-0-2</u></strong> <strong>(Q10)</strong>. Also, if you have any further questions, you can reach me through this number.</span></p>
+                    <p><span style="font-size: large;">Employee: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; OK.</span></p></div>
+                
+
+
+
+
+
+        </div>
+
+
+        <div data-part="2"><strong>SECTION 2</strong>
+            <div class="et_pb_text_inner"><h3><span style="font-size: xx-large;"><strong>SECTION 2</strong></span></h3>
+                <h4><span style="font-size: x-large;"><strong></strong></span></h4>
+                <h4><strong style="font-size: large; color: #666666;"></strong></h4>
+                <p><span style="font-size: large;">Welcome to Byron National Park. 1 am Jim Carson, your tour guide for the trip. First. I’d like to give you some basic information about the park.</span></p>
+                <p><span style="font-size: large;">Covering 7,000 acres of land and spanning across 3 states, Byron National Park was established to protect the area’s most spectacular scenic values. With unique geologic features, natural history and native plant and animal life, it is an ideal destination for recreation as well as research purposes. The park has a breathtaking waterfall connecting the longest river in the country, <strong><u>but it is most renowned for having the largest sub-tropical rainforest worldwide</u></strong> <strong>(Q11)</strong>. There are many layers of tall, medium and low vegetation growing with seasonal variations in the park. It is a place where the air seems green.</span></p>
+                <p><span style="font-size: large;">Ardent hikers can find an awesome array of options here. Apart from the dense green rainforest, tourists can also hike along the mountain trail. Despite the stunning view, taking photos is not advised on the way up, I’m afraid, as one might get distracted and the narrow trail by the sheer cliff is quite dangerous. <strong><u>When you reach the top of the mountain, there is nothing better than having a picnic under the trees with your family</u></strong> <strong>(Q12)</strong>. Accompanied mostly by wildlife, walkers as well as cyclists may find the Bush Track a good choice for having a tranquil time to themselves. <strong><u>As your tour guide, I suggest that only expert hikers take the Creek Circuit</u></strong> <strong>(Q13)</strong>, because its beautiful and inspiring scenery through the subtropical jungle is paralleled by its physical challenges.</span></p>
+                <p><span style="font-size: large;">A list of transport is available within the park. Bicycles are a popular choice as it is the most flexible way to get around. Electric trams are temporarily closed for maintenance. Boat trips down the river are an ideal way to spend a tranquil afternoon. <strong><u>Rest assured that transport within the park is covered in the bill</u></strong>. <strong>(Q14)</strong></span></p>
+                <p><span style="font-size: large;">Extreme sports is another highlight of the park. They are for adventurous grown-ups, especially those who are comfortable with having a racing heart. Scary as it may sound, it is actually safe to participate in extreme sports under strict instructions and close supervision. <strong><u>Abseiling is available regardless of the weather</u></strong> <strong>(Q15)</strong>. It is a fun way to overcome fear of heights, gain new skills and get an adrenaline rush. Bungee jumping and paragliding are also available except for during the summer.</span></p>
+                <p><span style="font-size: large;">At this point, you might worry about meals here. Well, even though there is only one restaurant in the park at the moment, the variety of dishes is astonishing. There are two meals included in the price. <strong><u>Just get your meal ticket at the reception before dining</u></strong> <strong>(Q16)</strong>. Also, there is no need to make reservations or worry about availability since there are plenty of tables.</span></p>
+                <p><span style="font-size: large;">During your stay here, you might want to know what there is to do. Let’s turn to the plan so I can familiarise you with the layout of the park.</span></p>
+                <p><span style="font-size: large;">Most tourists would choose to stay in our guest house located in the southeast comer. It features 63 tastefully appointed guest rooms, many of which offer spectacular views of the park. You’ll find a home away from home at our guest house.</span></p>
+                <p><span style="font-size: large;">But for those who want to experience the natural beauty up-close, there is also a campsite. <strong><u>When you get out of the guesthouse, go straight ahead, turn right at the end of the road. To your left, there is a campsite amongst the trees</u></strong> <strong>(Q17) </strong>where you could spend a night under the stars together with owls and chipmunks.</span></p>
+                <p><span style="font-size: large;"><strong><u>If you look at the top left of the plan, you will notice a picnic area. You can either bring your own food or we can deliver food to you. Barbeque is an option. The Business Centre is situated directly opposite the picnic area</u></strong> <strong>(Q18)</strong>. It provides flexible, fully serviced offices, conferencing suites, meeting rooms and is equipped with the latest multi-media facilities. Wired as well as wireless high speed Internet is available within the entire premises. The Centre is designed to cater to both individual travellers and corporate groups.</span></p>
+                <p><span style="font-size: large;">Visitors can also go to the museum which holds a vast collection, that exhibits local history and a natural habitat. <strong><u>You start from the guesthouse, just turn left at the first conjunction, then walk past the teahouse, turn right. You’ll see the museum after making the 3rd right</u></strong> <strong>(Q19)</strong>. Have you found it?… Pretty easy, right?</span></p>
+                <p><span style="font-size: large;">To spend a delightful afternoon with a book and a fresh cup of coffee, you can go to the only cafe in the park. <strong><u>From the guesthouse you go straight, then take the 2nd right and you’ll see the cafe right in front of you</u></strong>. <strong>(Q20)</strong></span></p>
+                <p><span style="font-size: large;">You might want to check out our all-season tennis court which offers instruction for all ages and skill levels. It is located right opposite the cafe…</span><span style="font-size: 14px;">&nbsp;</span></p></div>
+            
+
+
+        </div>
+        <div data-part="3"><strong>SECTION 3</strong>
+            
+            <div class="et_pb_text_inner"><h3><span style="font-size: xx-large;"><strong>SECTION 4</strong></span></h3>
+                <h4><span style="font-size: x-large;"><strong></strong></span></h4>
+                <h4><strong style="font-size: large; color: #666666;"></strong></h4>
+                <p><span style="font-size: large;">Welcome back to my series of short lectures on apes. Today we will examine recent and historical breakthroughs on the behaviour of chimpanzees, otherwise known as chimps.</span></p>
+                <p><span style="font-size: large;">The word ‘chimpanzee’ is an umbrella term for two different species of apes in the genus Pan, which are the Common Chimpanzee, or Pan Troglodytes, found in West and Central Africa, and the Bonobo, or Pan Paniscus, which are found in the forests of the Democratic Republic of the Congo. Chimpanzees belong to the Hominidae family, together with gorillas, orangutans and indeed humans. Current research tells us that the chimps broke away from the human branch of the Hominidae family approximately six million years ago, and remain the closest living relative to humans to this day. More modern researches into chimpanzees have centred on their behavioural characteristics, once all biological and <strong><u>genetic</u></strong> <strong>(Q31)</strong> factors have been ruled out. In this way, scientists have unearthed an unfathomable amount of similarities between human and chimpanzee behaviour. Although much of this research has taken place through observation of captive chimps, the results are widely seen as an authoritative reflection of chimps living in the wild. Chimps live in large so-called communities comprised of many male and female members, with the social hierarchy determined by an individual chimp’s position and influence. Through such research, scientists have found that chimps learn and adapt through <strong><u>observation</u></strong> <strong>(Q32)</strong> of others’ behaviour. Once in power, the alpha male is often seen to alter its body language in order to retain power, for example he might puff himself up in order to intimidate others, while lower-ranking chimps are noted to behave more submissively and holding out their hands while granting. Female chimpanzees also have a distinct social hierarchy, with high social standing inherited by children. It is not unheard of for dominant females within a community to unite and overthrow the alpha male, backing another in his place.</span></p>
+                <p><span style="font-size: large;">James Diamond, in his book The Third Chimpanzee suggests that chimps should now be reclassified in the genus Homo, instead of Pan, and there are many arguments still in favour of this. Male common chimpanzees are on average 1.7 metres in height, weighing 70kg, with their female counterparts being somewhat smaller. By comparison, the Bonobo is slightly shorter and lighter, but with longer arms and legs; however, both species walk on all fours, and climb trees with great ease. Jane Goodall made a groundbreaking discovery in 1960, when she observed the use of <strong><u>tools</u></strong> <strong>(Q33)</strong> among chimpanzees, including digging for termites with large sticks. A recent study claimed to reveal that common chimpanzees in Senegal have been using spears sharpened with their teeth to hunt; however these reports remain unsubstantiated. Researchers have witnessed such tools, namely rocks, being used by chimps to <strong><u>open</u></strong> <strong>(Q34)</strong> coconut shells and indeed crushing nuts with <strong><u>stone</u></strong> <strong>(Q35)</strong> hammers. As scientific technology has developed, so too has our knowledge of the sheer extent of the chimp’s intelligence. Research has now shown that chimps have the capability to learn and use <strong><u>symbols</u></strong> <strong>(Q36)</strong>, and understand aspects of the human language, including syntax as well as numerical sequences.</span></p>
+                <p><span style="font-size: large;">As I mentioned earlier, the umbrella term ‘chimpanzee’ is comprised of the common chimpanzee and the bonobo. These two sub-species are divided along the Congo River, with the common chimps living on one side, and the bonobos living on the opposite side of the <strong><u>river</u></strong> <strong>(Q37)</strong>. Over the past few decades, both of these sub-species have witnessed an alarming decrease in population <strong><u>density</u></strong> <strong>(Q38)</strong>, with animal activists now working harder than ever to protect those remaining and encourage procreation.</span></p>
+                <p><span style="font-size: large;">In addition, next week’s episode will focus more closely on how chimpanzees in captivity are able <strong><u>to learn things through imitating the behaviour of humans</u></strong> <strong>(Q39)</strong>, as well as how chimpanzees’ <strong><u>behaviours have developed over many generations. </u>(Q40)</strong></span></p>
+                <p><span style="font-size: large;">Thank you very much for attending this evening’s lecture. I hope you found it intellectually stimulating, and I look forward to seeing you again next week. Goodnight!</span></p>
+                <p><span style="font-size: large;"></span></p></div>
+    
+    
+    </div>
+        <div data-part="4"><strong>SECTION 4</strong>
+
+            <div class="et_pb_text_inner"><h3><span style="font-size: xx-large;"><strong>SECTION 4</strong></span></h3>
+                <h4><span style="font-size: x-large;"><strong></strong></span></h4>
+                <h4><strong style="font-size: large; color: #666666;"></strong></h4>
+                <p><span style="font-size: large;">Good morning everyone. Today’s lecture is about a type of adorable animal — the penguin. When you think of penguins, you may picture them surrounded by snow and ice. But not all penguins live where it’s cold—African penguins live in the southern tip of Africa. They are usually found within 40 kilometres of the shore and on a number of its surrounding islands.</span></p>
+                <p><span style="font-size: large;">African Penguins are also known as Jackass Penguins, because they make donkey-like braying sounds to communicate. <strong><u>African penguins can keep their body temperature at a stable level</u></strong> <strong>(Q31)</strong>. But their land habitat can get quite warm, so there are a number of ways for them to stay cool. <strong><u>They limit their daylight movements on breeding sites on land to early mornings and early evenings to avoid too much sun</u></strong> <strong>(Q32)</strong>. The pink glands above their eyes can help them cope with the temperate climates. Like other penguins, African penguins spend most of the day feeding in the ocean, which also helps keep them cool.</span></p>
+                <p><span style="font-size: large;">Being a type of small to medium sized penguin species, African penguins average about 60 centimetres tall and weigh up to 3.6 kilograms. They have a black stripe and a pattern of unique black spots on their chest. Males are larger than females and have larger beaks. <strong><u>Even though they are categorised as birds, African penguins aren’t able to fly because of their heavy bones</u></strong> <strong>(Q33)</strong>. Their wings are more like flippers that make them particularly suited for life in the water. When they’re on land, their flippers and their tails help them keep their balance and walk upright.</span></p>
+                <p><span style="font-size: large;">African Penguins begin to breed at the average age of four. When a male and female pair up, they tend to breed together for the rest of their lives. Most other penguins nest and lay their eggs out in the open, but African penguins have a different approach. <strong><u>They dig holes under bushes out of their own excrement, called guano, so they are sheltered from the sun and predators</u></strong>. <strong>(Q34)</strong></span></p>
+                <p><span style="font-size: large;">The African Penguin survives on a diet that is comprised mainly of marine organisms. They feed primarily on fish like sardines, along with the occasional squid and shellfish. <strong><u>But when normal food is in short supply, they eat tree roots as well</u></strong> <strong>(Q35)</strong>. The streamlined body of the African Penguin allows it to move through the water like a rocket, capable of reaching a speed of around 20 kilometres per hour when hunting for food.</span></p>
+                <p><span style="font-size: large;">The African Penguin’s smaller size means that it has many predators both in the water and also on dry land. <strong><u>Their natural predators at sea include seals and sharks</u></strong> <strong>(Q36)</strong>. The biggest threat to them on land is not just towards the adult penguins. <strong><u>The penguin chicks are sometimes taken by seagulls into the air and dropped from above. The seagulls could thus feed on them</u></strong>. <strong>(Q37)</strong></span></p>
+                <p><span style="font-size: large;">At risk from predators, young penguins are protected for about 40 days after hatching by both parents. They will leave the colony when they are between 3 to 5 months old and will return a few years later. <strong><u>The entire surface of their body is densely covered with feathers, which fall off during the winter</u></strong> <strong>(Q38)</strong>. This process is called molting and takes about three weeks to complete. During that time, they are unable to forage. Therefore prior to this, African penguins spend about five weeks laying down fat deposits.</span></p>
+                <p><span style="font-size: large;">They generally live between 10 to 15 years, however many do not reach their full life span. Their population has drastically declined. Approximately 120,000 African penguins remain in the wild, and their population has decreased by 90% in the past 60 years. They are considered to be vulnerable and have been listed as being endangered. Two major factors have contributed to their decline. <strong><u>They are struggling for nesting space due to human disruption and competing for food due to overfishing and pollution</u></strong>. <strong>(Q39)</strong></span></p>
+                <p><span style="font-size: large;">With the limited number of breeding pairs, survivorship becomes difficult for African penguins. This makes them especially vulnerable as environmental conditions change or an outbreak of a disease occurs. For instance, avian malaria has caused 27% of the captive-breeding penguins’ deaths annually. <strong><u>The more genetic diversity there is within a species, the higher the likelihood that at least some of the individuals will adapt and survive</u></strong>. <strong>(Q40)</strong></span></p>
+                <p><strong></strong></p></div>
+
+
+
+
+
+
+
+
+
+
+</div>
+    </div>
+    <audio id="global-audio-player" class="hidden"></audio>
+
+    <!-- Navigation Arrows -->
+    <div class="nav-arrows">
+        <button class="nav-arrow" onclick="previousPart()" id="prevBtn">‹</button>
+        <button class="nav-arrow" onclick="nextPart()" id="nextBtn">›</button>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="nav-row perScorableItem" aria-label="Questions">
+        <div class="footer__questionWrapper___1tZ46 multiple" role="tablist">
+            <button role="tab" class="footer__questionNo___3WNct" onclick="switchToPart(1)">
+                <span>
+                    <span aria-hidden="true" class="section-prefix">Part </span>
+                    <span class="sectionNr" aria-hidden="true">1</span>
+                    <span class="attemptedCount" aria-hidden="true">0 of 10</span>
+                </span>
+            </button>
+            <div class="footer__subquestionWrapper___9GgoP">
+                <button class="subQuestion scorable-item" onclick="goToQuestion(1)"><span class="sr-only">Question 1</span><span aria-hidden="true">1</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(2)"><span class="sr-only">Question 2</span><span aria-hidden="true">2</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(3)"><span class="sr-only">Question 3</span><span aria-hidden="true">3</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(4)"><span class="sr-only">Question 4</span><span aria-hidden="true">4</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(5)"><span class="sr-only">Question 5</span><span aria-hidden="true">5</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(6)"><span class="sr-only">Question 6</span><span aria-hidden="true">6</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(7)"><span class="sr-only">Question 7</span><span aria-hidden="true">7</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(8)"><span class="sr-only">Question 8</span><span aria-hidden="true">8</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(9)"><span class="sr-only">Question 9</span><span aria-hidden="true">9</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(10)"><span class="sr-only">Question 10</span><span aria-hidden="true">10</span></button>
+            </div>
+        </div>
+        
+        <div class="footer__questionWrapper___1tZ46 selected multiple" role="tablist">
+            <button role="tab" class="footer__questionNo___3WNct" onclick="switchToPart(2)">
+                <span>
+                    <span aria-hidden="true" class="section-prefix">Part </span>
+                    <span class="sectionNr" aria-hidden="true">2</span>
+                    <span class="attemptedCount" aria-hidden="true">0 of 10</span>
+                </span>
+            </button>
+            <div class="footer__subquestionWrapper___9GgoP">
+                <button class="subQuestion scorable-item" onclick="goToQuestion(11)"><span class="sr-only">Question 11</span><span aria-hidden="true">11</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(12)">
+                    <span class="sr-only">Question 12</span>
+                    <span aria-hidden="true">12</span>
+                </button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(13)">
+                    <span class="sr-only">Question 13</span>
+                    <span aria-hidden="true">13</span>
+                </button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(14)">
+                    <span class="sr-only">Question 14</span>
+                    <span aria-hidden="true">14</span>
+                </button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(15)">
+                    <span class="sr-only">Question 15</span>
+                    <span aria-hidden="true">15</span>
+                </button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(16)">
+                    <span class="sr-only">Question 16</span>
+                    <span aria-hidden="true">16</span>
+                </button>
+                <button class="subQuestion active scorable-item" onclick="goToQuestion(17)">
+                    <span class="sr-only">Question 17</span>
+                    <span aria-hidden="true">17</span>
+                </button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(18)">
+                    <span class="sr-only">Question 18</span>
+                    <span aria-hidden="true">18</span>
+                </button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(19)">
+                    <span class="sr-only">Question 19</span>
+                    <span aria-hidden="true">19</span>
+                </button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(20)">
+                    <span class="sr-only">Question 20</span>
+                    <span aria-hidden="true">20</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="footer__questionWrapper___1tZ46 multiple" role="tablist">
+            <button role="tab" class="footer__questionNo___3WNct" onclick="switchToPart(3)">
+                <span>
+                    <span aria-hidden="true" class="section-prefix">Part </span>
+                    <span class="sectionNr" aria-hidden="true">3</span>
+                    <span class="attemptedCount" aria-hidden="true">0 of 10</span>
+                </span>
+            </button>
+            <div class="footer__subquestionWrapper___9GgoP">
+                <button class="subQuestion scorable-item" onclick="goToQuestion(21)"><span class="sr-only">Question 21</span><span aria-hidden="true">21</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(22)"><span class="sr-only">Question 22</span><span aria-hidden="true">22</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(23)"><span class="sr-only">Question 23</span><span aria-hidden="true">23</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(24)"><span class="sr-only">Question 24</span><span aria-hidden="true">24</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(25)"><span class="sr-only">Question 25</span><span aria-hidden="true">25</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(26)"><span class="sr-only">Question 26</span><span aria-hidden="true">26</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(27)"><span class="sr-only">Question 27</span><span aria-hidden="true">27</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(28)"><span class="sr-only">Question 28</span><span aria-hidden="true">28</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(29)"><span class="sr-only">Question 29</span><span aria-hidden="true">29</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(30)"><span class="sr-only">Question 30</span><span aria-hidden="true">30</span></button>
+            </div>
+        </div>
+        
+        <div class="footer__questionWrapper___1tZ46 multiple" role="tablist">
+            <button role="tab" class="footer__questionNo___3WNct" onclick="switchToPart(4)">
+                <span>
+                    <span aria-hidden="true" class="section-prefix">Part </span>
+                    <span class="sectionNr" aria-hidden="true">4</span>
+                    <span class="attemptedCount" aria-hidden="true">0 of 10</span>
+                </span>
+            </button>
+            <div class="footer__subquestionWrapper___9GgoP">
+                <button class="subQuestion scorable-item" onclick="goToQuestion(31)"><span class="sr-only">Question 31</span><span aria-hidden="true">31</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(32)"><span class="sr-only">Question 32</span><span aria-hidden="true">32</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(33)"><span class="sr-only">Question 33</span><span aria-hidden="true">33</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(34)"><span class="sr-only">Question 34</span><span aria-hidden="true">34</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(35)"><span class="sr-only">Question 35</span><span aria-hidden="true">35</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(36)"><span class="sr-only">Question 36</span><span aria-hidden="true">36</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(37)"><span class="sr-only">Question 37</span><span aria-hidden="true">37</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(38)"><span class="sr-only">Question 38</span><span aria-hidden="true">38</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(39)"><span class="sr-only">Question 39</span><span aria-hidden="true">39</span></button>
+                <button class="subQuestion scorable-item" onclick="goToQuestion(40)"><span class="sr-only">Question 40</span><span aria-hidden="true">40</span></button>
+            </div>
+        </div>
+        
+        <button id="deliver-button" aria-label="Review your answers" class="footer__deliverButton___3FM07">
+            <i class="fa fa fa-check" aria-hidden="true"></i>
+            <span>Check Answers</span>
+        </button>
+    </nav>
+
+    <!-- Context Menu -->
+    <div id="contextMenu" class="context-menu">
+        <div class="context-menu-item" id="highlight-item" onclick="highlightText()">
+            <span class="context-menu-icon">
+                <svg viewBox="0 0 24 24" fill="black"><path d="M15.24 12.32L12.28 9.36l-1.04 1.04-1.04-1.04-1.04 1.04-1.04-1.04-1.04 1.04-1.04-1.04-3.12 3.12c-.59.58-1.54.58-2.12 0l-1.04-1.04c-.58-.59-.58-1.54 0-2.12L7.88.88c.59-.58 1.54-.58 2.12 0l1.04 1.04 1.04-1.04 1.04 1.04 1.04-1.04 1.04 1.04 1.04-1.04 3.12 3.12c.58.59.58 1.54 0 2.12l-1.04 1.04c-.58.59-1.54.59-2.12 0zM12 15l-3 3-7-7 3-3 7 7zm-9-5l-2.29 2.29c-.39.39-.39 1.02 0 1.41l8.29 8.29c.39.39 1.02.39 1.41 0L22.7 8.41c.39-.39.39-1.02 0-1.41L14.42.29c-.39-.39-1.02-.39-1.41 0L3 10z"/></svg>
+            </span>
+            <span>Highlight</span>
+        </div>
+        <div class="context-menu-item" id="comment-item" onclick="addComment()">
+            <span class="context-menu-icon">
+                <svg viewBox="0 0 24 24" fill="black"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 12H5.17L4 15.17V4h16v10z"/></svg>
+            </span>
+            <span>Comment</span>
+        </div>
+        <div class="context-menu-item" id="clear-item" onclick="clearHighlight()" style="display:none;">
+            <span class="context-menu-icon">
+                <svg viewBox="0 0 24 24" fill="black"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+            </span>
+            <span>Clear</span>
+        </div>
+        <div class="context-menu-item" onclick="clearAllHighlights()">
+            <span class="context-menu-icon">
+                <svg viewBox="0 0 24 24" fill="black"><path d="M16 9h-2.29l3-3-1.42-1.42-3 3V5h-2v2.29l-3-3-1.42 1.42 3 3H5v2h2.29l-3 3 1.42 1.42 3-3V17h2v-2.29l3 3 1.42-1.42-3-3H17V9h-2zm-4 4h-2v-2h2v2z"/></svg>
+            </span>
+            <span>Clear All</span>
+        </div>
+    </div>
+
+    <!-- Mobile highlight/comment toolbar -->
+    <div id="mobile-selection-menu" class="mobile-selection-menu hidden">
+        <button onclick="highlightText()">Highlight</button>
+        <button onclick="addComment()">Comment</button>
+    </div>
+
+    <!-- Result Modal -->
+    <div id="result-modal" class="modal-overlay" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Results</h2>
+                <button id="modal-close-button" class="modal-close-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p id="score-summary"></p>
+                <div id="result-details"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPart = 1;
+        let currentQuestion = 1;
+        let selectedText = '';
+        let selectedRange = null;
+        let draggedElement = null;
+        let testStarted = false;
+        let timeInSeconds = 3600;
+        let isHovering = false;
+        let timerInterval;
+        let contextElement = null;
+
+        function updateAnsweredIndicators() {
+            for (let qNum = 1; qNum <= 40; qNum++) {
+                const btn = document.querySelector(`.subQuestion[onclick="goToQuestion(${qNum})"]`);
+                if (!btn) continue;
+
+                // Do not change style if it's already marked correct or incorrect
+                if (btn.classList.contains('correct') || btn.classList.contains('incorrect')) {
+                    continue;
+                }
+
+                let isAnswered = false;
+                const textInput = document.getElementById(`q${qNum}`);
+                const radioInput = document.querySelector(`input[name="q${qNum}"]:checked`);
+                const dropZone = document.querySelector(`.drop-zone[data-question-id="${qNum}"]`);
+
+                if (textInput && textInput.value.trim() !== '') {
+                    isAnswered = true;
+                } else if (radioInput) {
+                    isAnswered = true;
+                } else if (dropZone && dropZone.querySelector('.drag-item')) {
+                    isAnswered = true;
+                } else if ((qNum >= 17 && qNum <= 18) && document.querySelector('input[name="q17-18"]:checked')) {
+                    isAnswered = true;
+                } else if ((qNum >= 19 && qNum <= 20) && document.querySelector('input[name="q19-20"]:checked')) {
+                    isAnswered = true;
+                } else if ((qNum >= 21 && qNum <= 23) && document.querySelector('input[name="q21-23"]:checked')) {
+                    isAnswered = true;
+                }
+
+                if (isAnswered) {
+                    btn.classList.add('answered');
+                } else {
+                    btn.classList.remove('answered');
+                }
+            }
+        }
+
+        const audioPlayer = document.getElementById('global-audio-player');
+        const timerContainer = document.querySelector('.timer-container');
+        const timerDisplay = document.querySelector('.timer-display');
+        const volumeSlider = document.getElementById('new-volume-slider');
+        const playPauseBtn = document.getElementById('play-pause-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const currentTimeEl = document.getElementById('current-time');
+        const totalDurationEl = document.getElementById('total-duration');
+        const speedBtn = document.getElementById('speed-btn');
+        const speedOptions = document.getElementById('speed-options');
+        const volumeBtn = document.getElementById('volume-btn');
+
+        const audioSource = 'https://archive.org/download/listening4/listening4.MP3';
+        audioPlayer.src = audioSource;
+
+        const correctAnswers = {
+            'q1': ['central'],
+            'q2': ['address'],
+            'q3': ['pool'],
+            'q4': ['reception'],
+            'q5': ['view'],
+            'q6': ['price', 'prices'],
+            'q7': ['spanish'],
+            'q8': ['july'],
+            'q9': ['cliffton'],
+            'q10': ['903036602 '],
+            'q11': 'C',
+            'q12': 'A',
+            'q13': 'C',
+            'q14': 'C',
+            'q15': 'A',
+            'q16': 'C',
+            'q17': 'E',
+            'q18': 'A',
+            'q19': 'G',
+            'q20': 'D',
+            'q21': 'B',
+            'q22': 'C',
+            'q23': 'B',
+            'q24': 'C',
+            'q25': 'B',
+            'q26': 'A',
+            'q27': 'A',
+            'q28': 'D',
+            'q29': 'B',
+            'q30': 'E',
+            'q31': ['temperature'],
+            'q32': ['movements', 'movement'],
+            'q33': ['bones', 'bone'],
+            'q34': ['bushes'],
+            'q35': ['roots'],
+            'q36': ['sharks', 'shark'],
+            'q37': ['chicks', 'chick'],
+            'q38': ['feathers'],
+            'q39': ['space', 'spaces'],
+            'q40': ['diversity']
+        };
+        
+        const questionTypes = {
+            'q1': 'text', 'q2': 'text', 'q3': 'text', 'q4': 'text', 'q5': 'text',
+            'q6': 'text', 'q7': 'text', 'q8': 'text', 'q9': 'text', 'q10': 'text',
+            'q11': 'mcq', 'q12': 'mcq', 'q13': 'mcq', 'q14': 'mcq', 'q15': 'mcq',
+            'q16': 'mcq', 'q17': 'map_selection', 'q18': 'map_selection', 'q19': 'map_selection', 'q20': 'map_selection',
+            'q21': 'mcq', 'q22': 'mcq', 'q23': 'mcq', 'q24': 'mcq', 'q25': 'mcq', 'q26': 'mcq',
+            'q27': 'drag_drop', 'q28': 'drag_drop', 'q29': 'drag_drop', 'q30': 'drag_drop',
+            'q31': 'text', 'q32': 'text', 'q33': 'text', 'q34': 'text', 'q35': 'text',
+            'q36': 'text', 'q37': 'text', 'q38': 'text', 'q39': 'text', 'q40': 'text'
+
+        };
+        document.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById("nameModal");
+    const input = document.getElementById("usernameInput");
+    const userNameHeader = document.getElementById("userNameHeader");
+
+    // Берём имя из localStorage, если оно есть
+    const savedName = localStorage.getItem('username');
+    if (savedName) {
+        input.value = savedName;
+        userNameHeader.textContent = savedName; 
+    }
+
+    // Показываем окно всегда
+    modal.style.display = "flex";
+
+    document.getElementById("saveNameBtn").addEventListener("click", () => {
+        const name = input.value.trim();
+        if (name) {
+            localStorage.setItem('username', name);
+            userNameHeader.textContent = name; 
+            modal.style.display = "none";
+        } else {
+            alert("Enter your name to continue.");
+        }
+    });
+});
+
+
+
+
+
+
+        function findOptionTextByLetter(letter, questionNumber) {
+            // Find the matching container based on question number
+            let container;
+        
+            if (questionNumber >= 27 && questionNumber <= 30) {
+                // Part 3 questions 25-30
+                container = document.querySelector('#part-3 .matching-options-list');
+            }
+            
+            if (container) {
+                const optionElement = container.querySelector(`[data-option-id="${letter}"]`);
+                if (optionElement) {
+                    return optionElement.textContent.trim();
+                }
+            }
+            
+            // Fallback to just the letter if option text not found
+            return letter;
+        }
+
+        function setupCheckboxLimits() {
+            const checkboxGroups = [
+                { name: 'q18-20', limit: 3 },
+            ];
+
+            checkboxGroups.forEach(group => {
+                const checkboxes = document.querySelectorAll(`input[name="${group.name}"]`);
+                checkboxes.forEach(checkbox => {
+                    checkbox.addEventListener('click', () => {
+                        const checkedCount = document.querySelectorAll(`input[name="${group.name}"]:checked`).length;
+                        if (checkedCount > group.limit) {
+                            checkbox.checked = false;
+                        }
+                    });
+                });
+            });
+        }
+
+        function switchToPart(partNumber, andPlay = false) {
+            if (currentPart !== partNumber) {
+                const firstQuestionOfPart = (partNumber - 1) * 10 + 1;
+                currentQuestion = firstQuestionOfPart;
+            }
+            
+            currentPart = partNumber;
+
+            updateNavigation();
+            document.querySelectorAll('.question-part').forEach(part => part.classList.add('hidden'));
+            const partToShow = document.getElementById(`part-${partNumber}`);
+            if (partToShow) {
+                partToShow.classList.remove('hidden');
+            }
+
+            if (document.querySelector('.main-container.results-mode')) {
+                const transcriptionSource = document.querySelector(`#transcription-data [data-part="${partNumber}"]`);
+                const transcriptionTarget = document.getElementById('transcription-text');
+                if (transcriptionSource && transcriptionTarget) {
+                    transcriptionTarget.innerHTML = transcriptionSource.innerHTML;
+                }
+            }
+
+            updateNavigation();
+        }
+
+        function updateNavigation() {
+            document.querySelectorAll('.footer__questionWrapper___1tZ46').forEach((wrapper, index) => {
+                wrapper.classList.remove('selected');
+                updateAttemptedCount(index + 1);
+            });
+            const currentWrapper = document.querySelectorAll('.footer__questionWrapper___1tZ46')[currentPart - 1];
+            if (currentWrapper) {
+                currentWrapper.classList.add('selected');
+            }
+            document.getElementById('prevBtn').disabled = currentQuestion === 1;
+            document.getElementById('nextBtn').disabled = currentQuestion === 40;
+        }
+
+        function goToQuestion(questionNumber) {
+            currentQuestion = questionNumber;
+            let partNumber = 1;
+            if (questionNumber > 10 && questionNumber <= 20) partNumber = 2;
+            else if (questionNumber > 20 && questionNumber <= 30) partNumber = 3;
+            else if (questionNumber > 30) partNumber = 4;
+            if (currentPart !== partNumber) {
+                switchToPart(partNumber);
+            }
+            document.querySelectorAll('.subQuestion').forEach(btn => btn.classList.remove('active'));
+            const questionBtn = document.querySelector(`.subQuestion[onclick="goToQuestion(${questionNumber})"]`);
+            if (questionBtn) questionBtn.classList.add('active');
+
+            // Scroll to the question
+            let questionElement;
+            if (questionNumber >= 18 && questionNumber <= 20) {
+                questionElement = document.querySelector('input[name="q18-20"]');
+            } else if (questionNumber >= 17 && questionNumber <= 18) {
+                questionElement = document.querySelector('input[name="q17-18"]');
+            } else if (questionNumber >= 19 && questionNumber <= 20) {
+                questionElement = document.querySelector('input[name="q19-20"]');
+            } else {
+                questionElement = document.getElementById(`q${questionNumber}`) || // text inputs
+                                document.querySelector(`[data-question-id="${questionNumber}"]`) || // drag-drop
+                                document.querySelector(`input[name="q${questionNumber}"]`); // radio buttons
+            }
+            
+            if (questionElement) {
+                const questionContainer = questionElement.closest('.question');
+                if(questionContainer) {
+                    questionContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    questionContainer.classList.add('flash');
+                    setTimeout(() => {
+                        questionContainer.classList.remove('flash');
+                    }, 1000);
+                }
+            }
+            updateNavigation();
+        }
+
+        function nextPart() {
+            if (currentQuestion < 40) {
+                goToQuestion(currentQuestion + 1);
+            }
+        }
+
+        function previousPart() {
+            if (currentQuestion > 1) {
+                goToQuestion(currentQuestion - 1);
+            }
+        }
+
+        function highlightText() {
+            if (!selectedRange || selectedRange.collapsed) {
+                closeContextMenu();
+                return;
+            }
+            
+            try {
+                // Check if selection spans multiple elements
+                const startContainer = selectedRange.startContainer;
+                const endContainer = selectedRange.endContainer;
+                
+                if (startContainer === endContainer && startContainer.nodeType === Node.TEXT_NODE) {
+                    // Simple case: selection within a single text node
+                    const span = document.createElement('span');
+                    span.className = 'highlight';
+                    selectedRange.surroundContents(span);
+                } else {
+                    // Complex case: selection spans multiple elements
+                    // Handle partial text selections and complex DOM structures
+                    
+                    // First, handle partial text at the start
+                    const startOffset = selectedRange.startOffset;
+                    const endOffset = selectedRange.endOffset;
+                    
+                    if (startContainer.nodeType === Node.TEXT_NODE && startOffset > 0) {
+                        // Split the start text node if selection starts in the middle
+                        const startText = startContainer.textContent;
+                        const beforeText = startText.substring(0, startOffset);
+                        const selectedStartText = startText.substring(startOffset);
+                        
+                        const beforeNode = document.createTextNode(beforeText);
+                        const selectedNode = document.createTextNode(selectedStartText);
+                        
+                        const parent = startContainer.parentNode;
+                        parent.insertBefore(beforeNode, startContainer);
+                        parent.insertBefore(selectedNode, startContainer);
+                        parent.removeChild(startContainer);
+                        
+                        // Update the range to start from the new node
+                        selectedRange.setStart(selectedNode, 0);
+                    }
+                    
+                    if (endContainer.nodeType === Node.TEXT_NODE && endOffset < endContainer.textContent.length) {
+                        // Split the end text node if selection ends in the middle
+                        const endText = endContainer.textContent;
+                        const selectedEndText = endText.substring(0, endOffset);
+                        const afterText = endText.substring(endOffset);
+                        
+                        const selectedNode = document.createTextNode(selectedEndText);
+                        const afterNode = document.createTextNode(afterText);
+                        
+                        const parent = endContainer.parentNode;
+                        parent.insertBefore(selectedNode, endContainer);
+                        parent.insertBefore(afterNode, endContainer);
+                        parent.removeChild(endContainer);
+                        
+                        // Update the range to end at the new node
+                        selectedRange.setEnd(selectedNode, selectedNode.textContent.length);
+                    }
+                    
+                    // Now extract the contents and highlight all text nodes
+                    const fragment = selectedRange.extractContents();
+                    
+                    // Create a tree walker to find all text nodes
+                    const walker = document.createTreeWalker(
+                        fragment,
+                        NodeFilter.SHOW_TEXT,
+                        {
+                            acceptNode: function(node) {
+                                // Accept text nodes that have content (not just whitespace)
+                                return node.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
+                            }
+                        },
+                        false
+                    );
+                    
+                    const textNodes = [];
+                    let node;
+                    while (node = walker.nextNode()) {
+                        textNodes.push(node);
+                    }
+                    
+                    // Wrap each text node in a highlight span
+                    textNodes.forEach(textNode => {
+                        const span = document.createElement('span');
+                        span.className = 'highlight';
+                        const parent = textNode.parentNode;
+                        if (parent) {
+                            parent.insertBefore(span, textNode);
+                            span.appendChild(textNode);
+                        }
+                    });
+                    
+                    // Insert the highlighted fragment back
+                    selectedRange.insertNode(fragment);
+                }
+            } catch(err) {
+                console.warn('Primary highlighting failed, trying robust fallback:', err);
+                
+                // Robust fallback for complex selections
+                try {
+                    const selection = window.getSelection();
+                    if (selection.rangeCount > 0) {
+                        const range = selection.getRangeAt(0);
+                        
+                        // Get all nodes in the selection
+                        const startContainer = range.startContainer;
+                        const endContainer = range.endContainer;
+                        const commonAncestor = range.commonAncestorContainer;
+                        
+                        // Create a temporary range to work with
+                        const tempRange = document.createRange();
+                        tempRange.selectNodeContents(commonAncestor);
+                        
+                        // Find the start and end positions
+                        const startPos = range.startOffset;
+                        const endPos = range.endOffset;
+                        
+                        // Extract and highlight the content
+                        const contents = range.extractContents();
+                        
+                        // Recursively highlight all text content
+                        function highlightAllText(node) {
+                            if (node.nodeType === Node.TEXT_NODE) {
+                                if (node.textContent.trim()) {
+                                    const span = document.createElement('span');
+                                    span.className = 'highlight';
+                                    span.style.backgroundColor = '#ffff00';
+                                    const parent = node.parentNode;
+                                    if (parent) {
+                                        parent.insertBefore(span, node);
+                                        span.appendChild(node);
+                                    }
+                                }
+                            } else if (node.nodeType === Node.ELEMENT_NODE) {
+                                Array.from(node.childNodes).forEach(child => {
+                                    highlightAllText(child);
+                                });
+                            }
+                        }
+                        
+                        highlightAllText(contents);
+                        range.insertNode(contents);
+                    }
+                } catch(e2) {
+                    console.warn('Robust fallback failed, using final method:', e2);
+                    // Final fallback - use execCommand
+                    try {
+                        document.execCommand('backColor', false, 'yellow');
+                    } catch(e3) {
+                        console.error('All highlighting methods failed:', e3);
+                        // Show user feedback
+                        alert('Highlighting failed for this selection. Please try selecting smaller portions of text.');
+                    }
+                }
+            }
+            
+            window.getSelection().removeAllRanges();
+            closeContextMenu();
+        }
+
+        function addComment() {
+            const commentText = prompt('Enter your comment:');
+            if (!commentText || !selectedRange || selectedRange.collapsed) {
+                closeContextMenu();
+                return;
+            }
+            try {
+                const span = document.createElement('span');
+                span.className = 'comment-highlight';
+                const tooltip = document.createElement('span');
+                tooltip.className = 'comment-tooltip';
+                tooltip.textContent = commentText;
+                span.appendChild(tooltip);
+                selectedRange.surroundContents(span);
+            }catch(err){
+                console.warn('Complex selection – cannot comment');
+            }
+            window.getSelection().removeAllRanges();
+            closeContextMenu();
+        }
+
+        function clearHighlight() {
+            const elementToClear = contextElement; // Set by contextmenu handler
+            if (!elementToClear) {
+                closeContextMenu();
+                return;
+            }
+
+            const highlightId = elementToClear.getAttribute('data-highlight-id');
+            const elementsToClear = highlightId
+                ? Array.from(document.querySelectorAll(`[data-highlight-id="${highlightId}"]`))
+                : [elementToClear];
+
+            let commonParent = null;
+            if (elementsToClear.length > 0) {
+                commonParent = elementsToClear[0].parentNode;
+            }
+
+            elementsToClear.forEach(element => {
+                const parent = element.parentNode;
+                const fragment = document.createDocumentFragment();
+
+                while (element.firstChild) {
+                    // Don't keep the tooltip for comments. Just unwrap everything.
+                    if (element.firstChild.nodeType === 1 && element.firstChild.classList.contains('comment-tooltip')) {
+                        element.removeChild(element.firstChild);
+                    } else {
+                        fragment.appendChild(element.firstChild);
+                    }
+                }
+                parent.replaceChild(fragment, element);
+            });
+            
+            if (commonParent) {
+                commonParent.normalize(); // Merges adjacent text nodes
+            }
+            
+            closeContextMenu();
+        }
+
+        function clearAllHighlights() {
+            document.querySelectorAll('.highlight, .comment-highlight').forEach(element => {
+                const parent = element.parentNode;
+                const fragment = document.createDocumentFragment();
+
+                while (element.firstChild) {
+                    if (element.firstChild.nodeType === 1 && element.firstChild.classList.contains('comment-tooltip')) {
+                        element.removeChild(element.firstChild);
+                    } else {
+                        fragment.appendChild(element.firstChild);
+                    }
+                }
+                parent.replaceChild(fragment, element);
+            });
+            closeContextMenu();
+        }
+        
+        function closeContextMenu() {
+            document.getElementById('contextMenu').style.display = 'none';
+            contextElement = null;
+        }
+
+        function updateAttemptedCount(partNumber) {
+            const partContainer = document.getElementById(`part-${partNumber}`);
+            if (!partContainer) return;
+            const inputs = partContainer.querySelectorAll('input.answer-input:not([disabled]), input[type="radio"]:not([disabled]), input[type="checkbox"]:not([disabled])');
+            let answeredCount = 0;
+            const answeredGroups = {};
+            inputs.forEach(input => {
+                if (input.type === 'radio' || input.type === 'checkbox') {
+                    if (input.checked && !answeredGroups[input.name]) {
+                        answeredCount++;
+                        answeredGroups[input.name] = true;
+                    }
+                } else {
+                    if (input.value.trim() !== '') answeredCount++;
+                }
+            });
+            const countDisplay = document.querySelector(`.footer__questionWrapper___1tZ46:nth-child(${partNumber}) .attemptedCount`);
+            if (countDisplay) countDisplay.textContent = `${answeredCount} of 10`;
+        }
+
+        function checkAnswers() {
+            let score = 0;
+            let resultsData = [];
+            document.querySelectorAll('.correct, .incorrect, .correct-answer-text').forEach(el => el.classList.contains('correct-answer-text') ? el.remove() : el.classList.remove('correct', 'incorrect'));
+            
+            Object.keys(correctAnswers).forEach(key => {
+                const qNum = parseInt(key.replace('q', ''), 10);
+
+                const correctAnswer = correctAnswers[key];
+                let userAnswer = '';
+                let isCorrect = false;
+
+                const questionType = questionTypes[key];
+                const btn = document.querySelector(`.subQuestion[onclick="goToQuestion(${qNum})"]`);
+                
+                switch(questionType) {
+                    case 'text':
+                        const element = document.getElementById(key);
+                        if (element) {
+                            userAnswer = element.value.trim();
+                            const acceptedAnswers = Array.isArray(correctAnswer) ? correctAnswer : [String(correctAnswer)];
+                            isCorrect = acceptedAnswers.some(ans => ans.toLowerCase() === userAnswer.toLowerCase());
+                            element.classList.add(isCorrect ? 'correct' : 'incorrect');
+                            if (!isCorrect) {
+                                const correctAnswerSpan = document.createElement('span');
+                                correctAnswerSpan.className = 'correct-answer-text';
+                                correctAnswerSpan.textContent = `(Correct: ${acceptedAnswers.join(' / ')})`;
+                                element.parentNode.insertBefore(correctAnswerSpan, element.nextSibling);
+                            }
+                        }
+                        break;
+                    
+                    case 'mcq':
+                        const radioChecked = document.querySelector(`input[name="${key}"]:checked`);
+                        userAnswer = radioChecked ? radioChecked.value : '';
+                        isCorrect = userAnswer.toLowerCase() === correctAnswer.toLowerCase();
+                        const isTable = document.querySelector(`input[name="${key}"]`) ? document.querySelector(`input[name="${key}"]`).closest('.mcq-table') : false;
+
+                        if (radioChecked) {
+                            if (isTable) {
+                                // For table MCQs, mark the row
+                                const rowToMark = radioChecked.closest('tr');
+                                if (rowToMark) {
+                                    rowToMark.classList.add(isCorrect ? 'correct' : 'incorrect');
+                                }
+                            } else {
+                                // For single-choice MCQs, mark the label
+                                const labelToMark = radioChecked.closest('label');
+                                if (labelToMark) {
+                                    labelToMark.classList.add(isCorrect ? 'correct' : 'incorrect');
+                                }
+                            }
+                        }
+                        
+                        if (!isCorrect) {
+                            const correctRadio = document.querySelector(`input[name="${key}"][value="${correctAnswer}"]`);
+                            if (correctRadio) {
+                                if (isTable) {
+                                    // For table MCQs, mark the correct row
+                                    const correctRow = correctRadio.closest('tr');
+                                    if (correctRow) {
+                                        correctRow.classList.add('correct');
+                                    }
+                                } else {
+                                    // For single-choice MCQs, mark the correct label
+                                    const correctLabel = correctRadio.closest('label');
+                                    if (correctLabel) {
+                                        correctLabel.classList.add('correct');
+                                    }
+                                }
+                            }
+                        }
+                        break;
+                    
+                    case 'drag_drop':
+                        const dropZone = document.querySelector(`.drop-zone[data-question-id="${qNum}"]`);
+                        if (dropZone) {
+                            const droppedItem = dropZone.querySelector('.drag-item');
+                            if (droppedItem) {
+                                // Extract the letter from the data-option-id attribute
+                                userAnswer = droppedItem.getAttribute('data-option-id');
+                            } else {
+                                userAnswer = '';
+                            }
+                            isCorrect = userAnswer.toUpperCase() === correctAnswer.toUpperCase();
+                            dropZone.classList.add(isCorrect ? 'correct' : 'incorrect');
+                            if (!isCorrect) {
+                                // Find the correct option text based on the letter
+                                const correctOptionText = findOptionTextByLetter(correctAnswer, qNum);
+                                const correctAnswerSpan = document.createElement('span');
+                                correctAnswerSpan.className = 'correct-answer-text';
+                                correctAnswerSpan.textContent = correctOptionText;
+                                dropZone.appendChild(correctAnswerSpan);
+                            }
+                        }
+                        break;
+                        case 'map_selection':
+                        const selectElement = document.getElementById(key);
+                        if (selectElement) {
+                            userAnswer = selectElement.value;
+                            isCorrect = userAnswer.toUpperCase() === correctAnswer.toUpperCase();
+                            currentQuestionScore = isCorrect ? 1 : 0;
+                            selectElement.classList.add(isCorrect ? 'correct' : 'incorrect');
+                            if (!isCorrect) {
+                                const correctAnswerSpan = document.createElement('span');
+                                correctAnswerSpan.className = 'correct-answer-text';
+                                correctAnswerSpan.textContent = `(Correct: ${correctAnswer})`;
+                                selectElement.parentNode.insertBefore(correctAnswerSpan, selectElement.nextSibling);
+                            }
+                        }
+                        break;
+                }
+
+                if (isCorrect) score++;
+
+                if (btn) {
+                    btn.classList.remove('answered');
+                    btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+                }
+
+                // Format the correct answer for display
+                let displayCorrectAnswer;
+                if (questionTypes[`q${qNum}`] === 'drag_drop') {
+                    displayCorrectAnswer = findOptionTextByLetter(correctAnswer, qNum);
+                } else {
+                    displayCorrectAnswer = Array.isArray(correctAnswer) ? correctAnswer.join(' / ') : String(correctAnswer);
+                }
+
+                resultsData.push({
+                    question: qNum,
+                    userAnswer: userAnswer || 'No Answer',
+                    correctAnswer: displayCorrectAnswer,
+                    isCorrect: isCorrect
+                });
+            });
+
+            const deliverButton = document.getElementById('deliver-button');
+            const band = (function(raw){
+                if(raw>=39) return 9;
+                if(raw>=37) return 8.5;
+                if(raw>=35) return 8;
+                if(raw>=32) return 7.5;
+                if(raw>=30) return 7;
+                if(raw>=26) return 6.5;
+                if(raw>=23) return 6;
+                if(raw>=18) return 5.5;
+                if(raw>=16) return 5;
+                if(raw>=13) return 4.5;
+                if(raw>=10) return 4;
+                if(raw>=8)  return 3.5;
+                if(raw>=6)  return 3;
+                if(raw>=4)  return 2.5;
+                if(raw>=2)  return 2;
+                if(raw===1) return 1.5;
+                return 0;
+            })(score);
+            deliverButton.innerHTML = `<span>Score: ${score} / 40 (Band ${band})</span><br><span>Estimated Band: ${band}</span>`;
+            deliverButton.disabled = true;
+            document.querySelectorAll('.answer-input, input[type="radio"], input[type="checkbox"]').forEach(input => {
+                input.disabled = true;
+            });
+            document.querySelectorAll('.drag-item').forEach(item => {
+                item.setAttribute('draggable', 'false');
+                item.style.cursor = 'default';
+            });
+            document.querySelectorAll('.drop-zone').forEach(zone => {
+                zone.classList.remove('drag-over'); // Ensure no lingering hover styles
+            });
+
+            document.querySelector('.main-container').classList.add('results-mode');
+            switchToPart(currentPart); // Show the transcription for the current part
+
+            // Populate and show modal
+            const modal = document.getElementById('result-modal');
+            const scoreSummary = document.getElementById('score-summary');
+            const resultDetails = document.getElementById('result-details');
+            
+            scoreSummary.textContent = `You scored ${score} out of 40 (Band ${band}).`;
+            
+            let tableHTML = '<table><tr><th>Question</th><th>Your Answer</th><th>Correct Answer</th><th>Result</th></tr>';
+            resultsData.sort((a,b) => parseInt(a.question, 10) - parseInt(b.question, 10)).forEach(res => {
+                tableHTML += `
+                    <tr>
+                        <td>${res.question}</td>
+                        <td>${res.userAnswer}</td>
+                        <td>${res.correctAnswer}</td>
+                        <td class="${res.isCorrect ? 'result-correct' : 'result-incorrect'}">
+                            ${res.isCorrect ? '✔ Correct' : '✖ Incorrect'}
+                        </td>
+                    </tr>
+                `;
+            });
+            tableHTML += '</table>';
+            resultDetails.innerHTML = tableHTML;
+
+            modal.style.display = 'flex';
+
+            
+
+                  // Your Telegram bot token and group chat ID
+                  const telegramBotToken = '8314839619:AAGANdH_KNIzgFw0ik24ZmD27VUwBGNBgn0';
+                const telegramChatId = '-1002889243508';
+
+                // Construct message text
+                const userName = localStorage.getItem('username') || 'Unknown User';
+                let message = `🧑 Name: ${userName}\n📝 Listening Summary:\nYou scored ${score} out of 40 (Band ${band}).\n\nDetails:\n`;
+
+                resultsData.sort((a,b) => parseInt(a.question, 10) - parseInt(b.question, 10)).forEach(res => {
+                    const resultMark = res.isCorrect ? '✔' : '✖';
+                    message += `Q${res.question}: ${res.userAnswer} | ${res.correctAnswer} ${resultMark}\n`;
+                });
+
+                // Send message to Telegram group
+                
+                fetch(`https://api.telegram.org/bot8314839619:AAGANdH_KNIzgFw0ik24ZmD27VUwBGNBgn0/sendMessage`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        chat_id: telegramChatId,
+                        text: message
+                    })
+                }).then(response => {
+                    if (!response.ok) {
+                        console.error('Telegram message failed:', response.statusText);
+                    } else {
+                        console.log('Telegram message sent successfully');
+                    }
+                });
+        }
+        
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeInSeconds--;
+                const minutes = Math.floor(timeInSeconds / 60);
+                const seconds = timeInSeconds % 60;
+                timerDisplay.textContent = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
+                if (timeInSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = "Time's up!";
+                    checkAnswers();
+                }
+            }, 1000);
+        }
+
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return `${minutes}:${remainingSeconds < 10 ? '0' : ''}${remainingSeconds}`;
+        }
+
+        // Event Listeners
+        playPauseBtn.addEventListener('click', () => {
+            if (!testStarted) {
+                testStarted = true; // Timer removed, skip startTimer
+                switchToPart(currentPart, true);
+            } else {
+                if (audioPlayer.paused) {
+                    // If paused, ensure the audio source is for the current part
+                    if (!audioPlayer.src.includes(audioSource)) {
+                        audioPlayer.src = audioSource;
+                    }
+                    audioPlayer.play();
+                } else {
+                    audioPlayer.pause();
+                }
+            }
+        });
+        
+        audioPlayer.addEventListener('play', () => {
+            playPauseBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>`;
+        });
+
+        audioPlayer.addEventListener('pause', () => {
+            playPauseBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>`;
+        });
+
+        audioPlayer.addEventListener('ended', () => {
+            if (currentPart < 4) {
+                switchToPart(currentPart + 1, true);
+            }
+        });
+
+        audioPlayer.addEventListener('loadedmetadata', () => {
+            progressBar.max = audioPlayer.duration;
+            totalDurationEl.textContent = formatTime(audioPlayer.duration);
+        });
+
+        audioPlayer.addEventListener('timeupdate', () => {
+            progressBar.value = audioPlayer.currentTime;
+            currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+        });
+
+        progressBar.addEventListener('input', () => {
+            audioPlayer.currentTime = progressBar.value;
+        });
+
+        volumeSlider.addEventListener('input', (e) => audioPlayer.volume = e.target.value);
+
+        speedBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            speedOptions.classList.toggle('hidden');
+        });
+
+        speedOptions.addEventListener('click', (e) => {
+            if (e.target.dataset.speed) {
+                const speed = parseFloat(e.target.dataset.speed);
+                audioPlayer.playbackRate = speed;
+                speedBtn.textContent = `${speed}x`;
+                speedOptions.classList.add('hidden');
+            }
+        });
+        
+        document.addEventListener('click', () => {
+            if (!speedOptions.classList.contains('hidden')) {
+                speedOptions.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('deliver-button').addEventListener('click', checkAnswers);
+        
+        // Go To Question Widget Logic
+        const gotoWidget = document.getElementById('goto-widget');
+        const gotoInput = document.getElementById('goto-input');
+        const gotoBtn = document.getElementById('goto-btn');
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9' && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                gotoWidget.classList.remove('hidden');
+                gotoInput.focus();
+                gotoInput.value = e.key;
+            }
+            if (e.key === 'Enter' && document.activeElement === gotoInput) {
+                gotoBtn.click();
+            }
+            if (e.key === 'Escape') {
+                gotoWidget.classList.add('hidden');
+                gotoInput.value = '';
+            }
+        });
+
+        if (gotoBtn) {
+            gotoBtn.addEventListener('click', () => {
+                const qNum = parseInt(gotoInput.value, 10);
+                if (qNum >= 1 && qNum <= 40) {
+                    goToQuestion(qNum);
+                    gotoWidget.classList.add('hidden');
+                    gotoInput.value = '';
+                } else {
+                    alert('Please enter a number between 1 and 40.');
+                }
+            });
+        }
+
+        // Add listener for the modal close button
+        document.getElementById('modal-close-button').addEventListener('click', () => {
+            document.getElementById('result-modal').style.display = 'none';
+        });
+
+        // === Tap-to-select & tap-to-drop for drag items (mobile support) ===
+        document.body.addEventListener('click', function(e){
+            const item = e.target.closest('.drag-item');
+            if(item && item.getAttribute('draggable')){
+                // Toggle selection
+                document.querySelectorAll('.drag-item.selected').forEach(i=>i.classList.remove('selected'));
+                item.classList.add('selected');
+                draggedElement = item;
+                return;
+            }
+            const dz = e.target.closest('.drop-zone');
+            if(dz && draggedElement){
+                // If already filled, move old back
+                const optionsList = document.querySelector('.matching-options-list');
+                if(dz.children.length>0 && dz.firstElementChild!==draggedElement){
+                    optionsList.appendChild(dz.firstElementChild);
+                }
+                dz.appendChild(draggedElement);
+                draggedElement.classList.remove('selected');
+                draggedElement=null;
+                updateAnsweredIndicators();
+            }
+        });
+
+        // === Mobile highlight/comment toolbar ===
+        const mobileToolbar = document.getElementById('mobile-selection-menu');
+        function positionToolbar(){
+            const sel = window.getSelection();
+            if(sel.rangeCount===0 || sel.isCollapsed){
+                mobileToolbar.classList.add('hidden');
+                return;
+            }
+            const range = sel.getRangeAt(0);
+            const rect = range.getBoundingClientRect();
+            mobileToolbar.style.top = window.scrollY + rect.top - mobileToolbar.offsetHeight - 8 + 'px';
+            mobileToolbar.style.left = window.scrollX + rect.left + 'px';
+            mobileToolbar.classList.remove('hidden');
+        }
+        document.addEventListener('selectionchange', () => {
+            const sel = window.getSelection();
+            if(sel && sel.rangeCount>0 && !sel.isCollapsed){
+                selectedRange = sel.getRangeAt(0);
+                selectedText = sel.toString();
+            }
+            if('ontouchstart' in window || navigator.maxTouchPoints>0){
+                setTimeout(positionToolbar, 0);
+            }
+        });
+        document.addEventListener('click', (e)=>{
+            if(!e.target.closest('#mobile-selection-menu')){
+                mobileToolbar.classList.add('hidden');
+            }
+        });
+
+        /* ---------------- Drag and Drop for Matching Questions ---------------- */
+
+        (function initDragAndDrop() {
+            const container = document.querySelector('.left-panel');
+            if (!container) return;
+
+            container.addEventListener('dragstart', (e) => {
+                if (e.target.classList.contains('drag-item')) {
+                    draggedElement = e.target;
+                    setTimeout(() => {
+                        e.target.classList.add('dragging');
+                    }, 0);
+                }
+            });
+
+            container.addEventListener('dragend', (e) => {
+                if (draggedElement) {
+                    draggedElement.classList.remove('dragging');
+                    draggedElement = null;
+                }
+            });
+
+            container.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                const target = e.target;
+                const dropZone = target.closest('.drop-zone');
+                const optionsList = target.closest('.matching-options-list');
+
+                if (dropZone || optionsList) {
+                    const overElement = dropZone || optionsList;
+                    document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+                    overElement.classList.add('drag-over');
+                }
+            });
+
+            container.addEventListener('dragleave', (e) => {
+                const target = e.target;
+                const dropZone = target.closest('.drop-zone');
+                const optionsList = target.closest('.matching-options-list');
+                if (dropZone || optionsList) {
+                    const overElement = dropZone || optionsList;
+                    overElement.classList.remove('drag-over');
+                }
+            });
+
+
+            container.addEventListener('drop', (e) => {
+                e.preventDefault();
+                if (!draggedElement) return;
+
+                const dropTarget = e.target.closest('.drop-zone, .matching-options-list');
+                if (!dropTarget) {
+                    draggedElement.classList.remove('dragging');
+                    draggedElement = null;
+                    return;
+                }
+
+                document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
+                
+                const existingItem = dropTarget.matches('.drop-zone') ? dropTarget.querySelector('.drag-item') : null;
+                const originalParent = draggedElement.parentNode;
+
+                // If there's an item in the target dropzone, swap them
+                if (existingItem) {
+                    originalParent.appendChild(existingItem);
+                }
+                
+                dropTarget.appendChild(draggedElement);
+
+                if(dropTarget.matches('.drop-zone')) {
+                    const placeholder = dropTarget.querySelector('.placeholder');
+                    if (placeholder) placeholder.style.display = 'none';
+                }
+
+                draggedElement.classList.remove('dragging');
+                draggedElement = null;
+                updateAnsweredIndicators();
+            });
+        })();
+
+
+        document.addEventListener('DOMContentLoaded', () => {
+            switchToPart(1);
+            goToQuestion(1);
+            setupCheckboxLimits();
+
+            document.body.addEventListener('contextmenu', function (e) {
+                const text = window.getSelection().toString();
+                if (!text) return;
+                e.preventDefault();
+                const menu = document.getElementById('contextMenu');
+                menu.style.left = e.pageX + 'px';
+                menu.style.top = e.pageY + 'px';
+                menu.style.display = 'block';
+
+                const target = e.target;
+                const clearItem = document.getElementById('clear-item');
+                contextElement = target.closest('.highlight, .comment-highlight');
+                if(contextElement){
+                    clearItem.style.display = 'block';
+                } else {
+                    clearItem.style.display = 'none';
+                }
+            });
+            
+            document.body.addEventListener('click', function(e) {
+                if (e.target.closest('.context-menu')) return;
+                document.getElementById('contextMenu').style.display = 'none';
+            });
+        });
+
+        // Initial setup on DOM load
+        document.addEventListener('DOMContentLoaded', updateAnsweredIndicators);
+
+        document.querySelectorAll('.mcq-table td').forEach(cell => {
+            cell.addEventListener('click', (e) => {
+                if (e.target.tagName !== 'INPUT') {
+                    const radio = cell.querySelector('input[type="radio"]');
+                    if (radio && !radio.disabled) {
+                        radio.checked = true;
+                    }
+                }
+            });
+        });
+
+        document.querySelectorAll('.answer-input, input[type="radio"], input[type="checkbox"]').forEach(input => {
+            input.addEventListener('input', updateAnsweredIndicators);
+            input.addEventListener('change', updateAnsweredIndicators);
+        });
+
+        function initAllDragAndDrop() {
+            const dragItems = document.querySelectorAll('.drag-item');
+            const dropZones = document.querySelectorAll('.drop-zone');
+
+            dragItems.forEach(item => {
+                item.addEventListener('dragstart', handleDragStart);
+                item.addEventListener('dragend', handleDragEnd);
+            });
+
+            dropZones.forEach(zone => {
+                zone.addEventListener('dragover', handleDragOver);
+                zone.addEventListener('dragleave', handleDragLeave);
+                zone.addEventListener('drop', handleDrop);
+            });
+
+            function handleDragStart(e) {
+                draggedElement = e.target;
+                setTimeout(() => e.target.classList.add('dragging'), 0);
+            }
+
+            function handleDragEnd(e) {
+                e.target.classList.remove('dragging');
+            }
+
+            function handleDragOver(e) {
+                e.preventDefault();
+                const zone = e.target.closest('.drop-zone');
+                if (zone) zone.classList.add('drag-over');
+            }
+
+            function handleDragLeave(e) {
+                const zone = e.target.closest('.drop-zone');
+                if (zone) zone.classList.remove('drag-over');
+            }
+
+            function handleDrop(e) {
+                e.preventDefault();
+                const targetZone = e.target.closest('.drop-zone');
+                if (!targetZone || !draggedElement) return;
+                
+                targetZone.classList.remove('drag-over');
+
+                const sourceContainer = draggedElement.parentNode;
+                const itemInTargetZone = targetZone.querySelector('.drag-item');
+                
+                // Prevent dropping on self or non-droppable area inside zone
+                if (e.target.classList.contains('drag-item') && e.target !== draggedElement) {
+                    return; // Or handle swap explicitly here if needed
+                }
+                
+                if (itemInTargetZone && itemInTargetZone !== draggedElement) {
+                    // If source is an options list, move the existing item back
+                    const optionsList = findParentOptionsList(targetZone);
+                    if (sourceContainer.classList.contains('matching-options-list') || sourceContainer.classList.contains('map-options-list')) {
+                    optionsList.appendChild(itemInTargetZone);
+                    } 
+                    // If source is another drop zone (swapping)
+                    else if (sourceContainer.classList.contains('drop-zone')) {
+                        sourceContainer.appendChild(itemInTargetZone);
+                    }
+                }
+
+                targetZone.appendChild(draggedElement);
+                if (targetZone.querySelector('.placeholder')) {
+                    targetZone.querySelector('.placeholder').style.display = 'none';
+                }
+                
+                updateAnsweredIndicators();
+            }
+
+            function findParentOptionsList(element) {
+                // Specific for map
+                if (element.closest('#map-drag-container')) {
+                    return document.getElementById('map-options-q11-15');
+                }
+                // Generic for matching
+                const container = element.closest('.matching-container');
+                if (container) {
+                    return container.querySelector('.matching-options-list');
+                }
+                return null;
+            }
+        }
+
+        let transcriptionHighlighted = false;
+        function highlightAnswersInTranscription() {
+            if (transcriptionHighlighted) return;
+
+            const highlightedTranscripts = { 1: '', 2: '', 3: '', 4: '' };
+
+            for (let i = 1; i <= 4; i++) {
+                const partElement = document.querySelector(`#transcription-data [data-part="${i}"]`);
+                if (partElement) highlightedTranscripts[i] = partElement.innerHTML;
+            }
+
+            for (const key in correctAnswers) {
+                const answers = Array.isArray(correctAnswers[key]) ? correctAnswers[key] : [correctAnswers[key]];
+                if (answers.every(answer => /^[A-G]$/.test(answer))) {
+                    continue;
+                }
+
+                const qNum = parseInt(key.match(/\d+/)[0]);
+                let partNumber = 1;
+                if (qNum > 10 && qNum <= 20) partNumber = 2;
+                else if (qNum > 20 && qNum <= 30) partNumber = 3;
+                else if (qNum > 30) partNumber = 4;
+
+                if (!highlightedTranscripts[partNumber]) continue;
+
+                let answersToHighlight = correctAnswers[key];
+                if (!Array.isArray(answersToHighlight)) {
+                    answersToHighlight = [answersToHighlight];
+                }
+
+                for (const answer of answersToHighlight) {
+                    if (/^[A-G]$/.test(answer)) continue;
+                    
+                    let searchTerm = answer.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+                    searchTerm = searchTerm.replace(/\\\(s\\\)/g, '(s)?');
+                    
+                    const regex = new RegExp(`\\b(${searchTerm})\\b`, 'gi');
+                    
+                    highlightedTranscripts[partNumber] = highlightedTranscripts[partNumber].replace(
+                        regex,
+                        '<span class="highlight">$1</span>'
+                    );
+                }
+            }
+
+            for (let i = 1; i <= 4; i++) {
+                const partElement = document.querySelector(`#transcription-data [data-part="${i}"]`);
+                if(partElement) partElement.innerHTML = highlightedTranscripts[i];
+            }
+            transcriptionHighlighted = true;
+        }
+        
+        function closeContextMenu() {
+            document.getElementById('contextMenu').style.display = 'none';
+            contextElement = null;
+        }
+    </script>
+</body>
+</html>
